@@ -1958,6 +1958,247 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/companies/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company dashboard in one call: counts, the working month (last month), recent generations and activity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            counts: {
+                                clients: number;
+                                sites: number;
+                                /** @description current: no exit date */
+                                employees: number;
+                                joinedThisMonth: number;
+                                leftThisMonth: number;
+                                generationsThisYear: number;
+                            };
+                            month: {
+                                /** @description YYYY-MM, last month in IST */
+                                month: string;
+                                uploads: {
+                                    /** @enum {string} */
+                                    slot: "paysheet" | "attendance" | "leave";
+                                    fileName: string;
+                                    rows: number;
+                                    /** Format: date-time */
+                                    uploadedAt: string;
+                                }[];
+                                generated: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @description YYYY-MM */
+                                    month: string;
+                                    fileName: string;
+                                    size: number;
+                                    /** Format: date-time */
+                                    generatedAt: string;
+                                    generatedByName: string | null;
+                                } | null;
+                            };
+                            /** @description last 3, newest first */
+                            recentGenerations: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @description YYYY-MM */
+                                month: string;
+                                fileName: string;
+                                size: number;
+                                /** Format: date-time */
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                            /** @description last 8 for this company; [] without audit:read */
+                            recentActivity: {
+                                action: string;
+                                /** Format: date-time */
+                                at: string;
+                                userName: string | null;
+                                summary: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in, or PERMISSIONS_STALE (refresh and retry) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, or another company's data */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All-companies dashboard (needs companies:all, else 403): totals, per-company status, attention lines, tenant activity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description YYYY-MM, last month in IST */
+                            month: string;
+                            totals: {
+                                companies: number;
+                                /** @description setup percent = 100 */
+                                companiesSetUp: number;
+                                clients: number;
+                                sites: number;
+                                employees: number;
+                                /** @description companies with a generation for month */
+                                generatedThisMonth: number;
+                            };
+                            companies: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                                setupPercent: number;
+                                employees: number;
+                                uploads: number;
+                                /** Format: date-time */
+                                generatedAt: string | null;
+                            }[];
+                            /** @description at most 10; one line per company */
+                            attention: {
+                                /** Format: uuid */
+                                companyId: string;
+                                companyCode: string;
+                                /** @enum {string} */
+                                kind: "setup" | "uploads_missing" | "not_generated";
+                                text: string;
+                            }[];
+                            /** @description last 10 in the tenant; [] without audit:read_all */
+                            recentActivity: {
+                                companyCode: string | null;
+                                action: string;
+                                /** Format: date-time */
+                                at: string;
+                                userName: string | null;
+                                summary: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in, or PERMISSIONS_STALE (refresh and retry) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, or another company's data */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies/{id}/clients": {
         parameters: {
             query?: never;

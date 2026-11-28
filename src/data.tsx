@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { api, must, type Schemas } from "@/api/client"
+import { usePermissions } from "@/access"
 
 // every page, 100 at a time (the backend max), so the switcher and pickers are never cut short
 export async function allCompanies() {
@@ -72,6 +73,8 @@ export const locationCode = (location: string) =>
 
 // ---- the Company → Client picker every page follows ----------------------------
 
+/** Switcher value meaning "every company" (only for users with All companies access). */
+export const ALL = "all"
 type Pick = { companyId?: string; clientId?: string }
 const KEY = "srms.selection"
 const load = (): Pick => {
@@ -87,9 +90,11 @@ const SelCtx = createContext<{ sel: Pick; select: (p: Pick) => void } | null>(nu
 export function SelectionProvider({ children }: { children: ReactNode }) {
   const [stored, setSel] = useState<Pick>(load)
   const { data: companies } = useCompanies()
+  const { data: me } = usePermissions()
 
-  // fall back to the first company when the stored one is gone
-  const sel = companies && !companies.some((c) => c.id === stored.companyId) ? { companyId: companies[0]?.id } : stored
+  // All companies users default to ALL; others (or a stale pick) fall back to the first company
+  const valid = companies?.some((c) => c.id === stored.companyId) || (me?.companiesAll && stored.companyId === ALL)
+  const sel = companies && me && !valid ? { companyId: me.companiesAll ? ALL : companies[0]?.id } : stored
 
   const select = (p: Pick) => {
     setSel(p)

@@ -4069,6 +4069,501 @@
         }
       }
     },
+    "/companies/{id}/overview": {
+      "get": {
+        "summary": "Company dashboard in one call: counts, the working month (last month), recent generations and activity",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "clients": {
+                          "type": "integer"
+                        },
+                        "sites": {
+                          "type": "integer"
+                        },
+                        "employees": {
+                          "type": "integer",
+                          "description": "current: no exit date"
+                        },
+                        "joinedThisMonth": {
+                          "type": "integer"
+                        },
+                        "leftThisMonth": {
+                          "type": "integer"
+                        },
+                        "generationsThisYear": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "clients",
+                        "sites",
+                        "employees",
+                        "joinedThisMonth",
+                        "leftThisMonth",
+                        "generationsThisYear"
+                      ]
+                    },
+                    "month": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "description": "YYYY-MM, last month in IST"
+                        },
+                        "uploads": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slot": {
+                                "type": "string",
+                                "enum": [
+                                  "paysheet",
+                                  "attendance",
+                                  "leave"
+                                ]
+                              },
+                              "fileName": {
+                                "type": "string"
+                              },
+                              "rows": {
+                                "type": "integer"
+                              },
+                              "uploadedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "slot",
+                              "fileName",
+                              "rows",
+                              "uploadedAt"
+                            ]
+                          }
+                        },
+                        "generated": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "month": {
+                              "type": "string",
+                              "description": "YYYY-MM"
+                            },
+                            "fileName": {
+                              "type": "string"
+                            },
+                            "size": {
+                              "type": "integer"
+                            },
+                            "generatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "generatedByName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "month",
+                            "fileName",
+                            "size",
+                            "generatedAt",
+                            "generatedByName"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "month",
+                        "uploads",
+                        "generated"
+                      ]
+                    },
+                    "recentGenerations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "month": {
+                            "type": "string",
+                            "description": "YYYY-MM"
+                          },
+                          "fileName": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "generatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "generatedByName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "month",
+                          "fileName",
+                          "size",
+                          "generatedAt",
+                          "generatedByName"
+                        ]
+                      },
+                      "description": "last 3, newest first"
+                    },
+                    "recentActivity": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "action": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "userName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "summary": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "action",
+                          "at",
+                          "userName",
+                          "summary"
+                        ]
+                      },
+                      "description": "last 8 for this company; [] without audit:read"
+                    }
+                  },
+                  "required": [
+                    "counts",
+                    "month",
+                    "recentGenerations",
+                    "recentActivity"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or PERMISSIONS_STALE (refresh and retry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or another company's data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/overview": {
+      "get": {
+        "summary": "All-companies dashboard (needs companies:all, else 403): totals, per-company status, attention lines, tenant activity",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "description": "YYYY-MM, last month in IST"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "companies": {
+                          "type": "integer"
+                        },
+                        "companiesSetUp": {
+                          "type": "integer",
+                          "description": "setup percent = 100"
+                        },
+                        "clients": {
+                          "type": "integer"
+                        },
+                        "sites": {
+                          "type": "integer"
+                        },
+                        "employees": {
+                          "type": "integer"
+                        },
+                        "generatedThisMonth": {
+                          "type": "integer",
+                          "description": "companies with a generation for month"
+                        }
+                      },
+                      "required": [
+                        "companies",
+                        "companiesSetUp",
+                        "clients",
+                        "sites",
+                        "employees",
+                        "generatedThisMonth"
+                      ]
+                    },
+                    "companies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "setupPercent": {
+                            "type": "integer"
+                          },
+                          "employees": {
+                            "type": "integer"
+                          },
+                          "uploads": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "generatedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "setupPercent",
+                          "employees",
+                          "uploads",
+                          "generatedAt"
+                        ]
+                      }
+                    },
+                    "attention": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "companyId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "companyCode": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "uploads_missing",
+                              "not_generated"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "companyId",
+                          "companyCode",
+                          "kind",
+                          "text"
+                        ]
+                      },
+                      "description": "at most 10; one line per company"
+                    },
+                    "recentActivity": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "companyCode": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "userName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "summary": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "companyCode",
+                          "action",
+                          "at",
+                          "userName",
+                          "summary"
+                        ]
+                      },
+                      "description": "last 10 in the tenant; [] without audit:read_all"
+                    }
+                  },
+                  "required": [
+                    "month",
+                    "totals",
+                    "companies",
+                    "attention",
+                    "recentActivity"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or PERMISSIONS_STALE (refresh and retry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or another company's data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/companies/{id}/clients": {
       "get": {
         "summary": "Clients of a company",

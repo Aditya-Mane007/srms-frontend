@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router"
 import {
   BuildingIcon,
   CalendarIcon,
+  Building2Icon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
   FileSpreadsheetIcon,
@@ -9,9 +10,9 @@ import {
   LogOutIcon,
   ShieldIcon,
 } from "lucide-react"
-import { useCan } from "@/access"
+import { useCan, usePermissions } from "@/access"
 import { useAuth } from "@/auth"
-import { useCompanies, useSelection } from "@/data"
+import { ALL, useCompanies, useSelection } from "@/data"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -59,6 +60,13 @@ function CompanySwitcher() {
   const { sel, select } = useSelection()
   const { data: companies = [] } = useCompanies()
   const company = companies.find((c) => c.id === sel.companyId)
+  const all = sel.companyId === ALL
+  const { data: me } = usePermissions()
+  const item = (id: string) => ({
+    "aria-current": id === sel.companyId || undefined,
+    className: id === sel.companyId ? "bg-accent font-medium text-accent-foreground" : undefined,
+    onClick: () => select({ companyId: id }),
+  })
 
   return (
     <SidebarMenu>
@@ -66,24 +74,24 @@ function CompanySwitcher() {
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" aria-label="Choose company" />}>
             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground">
-              {company?.code.slice(0, 3) ?? "—"}
+              {all ? <Building2Icon className="size-4" /> : (company?.code.slice(0, 3) ?? "—")}
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{company?.name ?? "No companies assigned"}</span>
-              <span className="truncate text-xs">{company ? company.code : "Ask your admin for access"}</span>
+              <span className="truncate font-medium">{all ? "All companies" : (company?.name ?? "No companies assigned")}</span>
+              <span className="truncate text-xs">{all ? `${companies.length} companies` : company ? company.code : "Ask your admin for access"}</span>
             </div>
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-56" align="start" side={isMobile ? "bottom" : "right"} sideOffset={4}>
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">Company</DropdownMenuLabel>
+              {me?.companiesAll && (
+                <DropdownMenuItem {...item(ALL)}>
+                  <Building2Icon /> All companies
+                </DropdownMenuItem>
+              )}
               {companies.map((c) => (
-                <DropdownMenuItem
-                  key={c.id}
-                  aria-current={c.id === sel.companyId || undefined}
-                  className={c.id === sel.companyId ? "bg-accent font-medium text-accent-foreground" : undefined}
-                  onClick={() => select({ companyId: c.id })}
-                >
+                <DropdownMenuItem key={c.id} {...item(c.id)}>
                   {c.name}
                 </DropdownMenuItem>
               ))}
