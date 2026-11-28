@@ -81,7 +81,7 @@ function CompanySwitcher() {
                 <DropdownMenuItem
                   key={c.id}
                   aria-current={c.id === sel.companyId || undefined}
-                  className={c.id === sel.companyId ? "bg-primary/10 font-medium text-primary focus:bg-primary/15 focus:text-primary" : undefined}
+                  className={c.id === sel.companyId ? "bg-accent font-medium text-accent-foreground" : undefined}
                   onClick={() => select({ companyId: c.id })}
                 >
                   {c.name}
