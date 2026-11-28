@@ -1905,6 +1905,9 @@ export interface paths {
                                 done: boolean;
                                 required: boolean;
                                 pending: string[];
+                                completed: number;
+                                total: number;
+                                percent: number;
                             }[];
                         };
                     };

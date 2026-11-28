@@ -3991,6 +3991,19 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "completed": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "total": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "percent": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
                           }
                         },
                         "required": [
@@ -3998,7 +4011,10 @@
                           "label",
                           "done",
                           "required",
-                          "pending"
+                          "pending",
+                          "completed",
+                          "total",
+                          "percent"
                         ]
                       }
                     }
