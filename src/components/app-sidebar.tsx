@@ -7,7 +7,6 @@ import {
   FileSpreadsheetIcon,
   LayoutDashboardIcon,
   LogOutIcon,
-  PlusIcon,
   ShieldIcon,
 } from "lucide-react"
 import { useCan } from "@/access"
@@ -60,7 +59,6 @@ function CompanySwitcher() {
   const { sel, select } = useSelection()
   const { data: companies = [] } = useCompanies()
   const company = companies.find((c) => c.id === sel.companyId)
-  const can = useCan()
 
   return (
     <SidebarMenu>
@@ -80,20 +78,16 @@ function CompanySwitcher() {
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">Company</DropdownMenuLabel>
               {companies.map((c) => (
-                <DropdownMenuItem key={c.id} onClick={() => select({ companyId: c.id })}>
+                <DropdownMenuItem
+                  key={c.id}
+                  aria-current={c.id === sel.companyId || undefined}
+                  className={c.id === sel.companyId ? "bg-accent font-medium text-accent-foreground" : undefined}
+                  onClick={() => select({ companyId: c.id })}
+                >
                   {c.name}
-                  {c.id === sel.companyId && <span className="ml-auto text-xs text-muted-foreground">selected</span>}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
-            {can("companies:create") && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem render={<Link to="/companies" />}>
-                  <PlusIcon className="size-4" /> Add company
-                </DropdownMenuItem>
-              </>
-            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
