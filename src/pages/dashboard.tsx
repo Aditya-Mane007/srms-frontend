@@ -65,12 +65,7 @@ export function DashboardPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex w-28 shrink-0 flex-col items-end gap-1.5">
-                    <span className="text-sm text-muted-foreground">{s.done ? "Done" : `${s.completed} of ${s.total}`} · {s.percent}%</span>
-                    <div role="progressbar" aria-label={`${s.label} progress`} aria-valuenow={s.percent} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${s.percent}%` }} />
-                    </div>
-                  </div>
+                  <span className="shrink-0 text-sm text-muted-foreground">{s.done ? "Done" : `${s.completed} of ${s.total}`} · {s.percent}%</span>
                 </li>
               )
             })
