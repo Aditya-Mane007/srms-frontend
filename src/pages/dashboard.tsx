@@ -7,7 +7,7 @@ import { Page } from "@/components/layout"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /** Company-page tab each setup step links to. */
-const TAB: Record<string, string> = { company: "", clients: "?tab=clients", sites: "?tab=clients", masters: "?tab=masters", designations: "?tab=masters", employees: "?tab=employees" }
+const TAB: Record<string, string> = { company: "", clients: "?tab=clients", sites: "?tab=clients", masters: "?tab=masters", employees: "?tab=employees" }
 
 /** Setup checklist for the selected company; progress and pending items come from GET /companies/:id/setup. */
 export function DashboardPage() {

@@ -1900,7 +1900,7 @@ export interface paths {
                             percent: number;
                             steps: {
                                 /** @enum {string} */
-                                key: "company" | "clients" | "sites" | "masters" | "designations" | "employees";
+                                key: "company" | "clients" | "sites" | "masters" | "employees";
                                 label: string;
                                 done: boolean;
                                 required: boolean;
