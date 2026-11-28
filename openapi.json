@@ -1261,6 +1261,10 @@
                                         "additionalProperties": false
                                       },
                                       "default": []
+                                    },
+                                    "mul": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
                                     }
                                   },
                                   "required": [
@@ -1307,6 +1311,13 @@
                             "blankAs": {
                               "type": "string",
                               "maxLength": 20
+                            },
+                            "map": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string",
+                                "maxLength": 100
+                              }
                             }
                           },
                           "required": [
@@ -3871,6 +3882,131 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Company"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or PERMISSIONS_STALE (refresh and retry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or another company's data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{id}/setup": {
+      "get": {
+        "summary": "Setup progress for the dashboard: percent of required steps done, and what is pending",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "company",
+                              "clients",
+                              "sites",
+                              "masters",
+                              "designations",
+                              "employees"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "pending": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "done",
+                          "required",
+                          "pending"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "percent",
+                    "steps"
+                  ]
                 }
               }
             }
@@ -6675,6 +6811,10 @@
                                             "additionalProperties": false
                                           },
                                           "default": []
+                                        },
+                                        "mul": {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0
                                         }
                                       },
                                       "required": [
@@ -6721,6 +6861,13 @@
                                 "blankAs": {
                                   "type": "string",
                                   "maxLength": 20
+                                },
+                                "map": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
                                 }
                               },
                               "required": [
@@ -7389,6 +7536,10 @@
                                             "additionalProperties": false
                                           },
                                           "default": []
+                                        },
+                                        "mul": {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0
                                         }
                                       },
                                       "required": [
@@ -7435,6 +7586,13 @@
                                 "blankAs": {
                                   "type": "string",
                                   "maxLength": 20
+                                },
+                                "map": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
                                 }
                               },
                               "required": [
@@ -8023,7 +8181,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Saved. With warnings, issueFile is a base64 .xlsx of what to check (row, EMP_ID, column, problem, level)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8046,13 +8204,31 @@
                     "uploadedAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "warnings": {
+                      "type": "integer"
+                    },
+                    "issueFile": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "issueFileName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "slot",
                     "fileName",
                     "rows",
-                    "uploadedAt"
+                    "uploadedAt",
+                    "warnings",
+                    "issueFile",
+                    "issueFileName"
                   ]
                 }
               }
@@ -8097,6 +8273,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "UPLOAD_REJECTED: the file has errors; details.issueFile (base64 .xlsx) and details.issueFileName list them all"
           }
         }
       }
@@ -8303,6 +8482,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "GENERATE_REJECTED: EMP_IDs missing from the master (R2) or from one of the 3 files; details.issueFile (base64 .xlsx) lists them"
           }
         }
       }

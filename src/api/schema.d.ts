@@ -1871,6 +1871,90 @@ export interface paths {
         };
         trace?: never;
     };
+    "/companies/{id}/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Setup progress for the dashboard: percent of required steps done, and what is pending */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            percent: number;
+                            steps: {
+                                /** @enum {string} */
+                                key: "company" | "clients" | "sites" | "masters" | "designations" | "employees";
+                                label: string;
+                                done: boolean;
+                                required: boolean;
+                                pending: string[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in, or PERMISSIONS_STALE (refresh and retry) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, or another company's data */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies/{id}/clients": {
         parameters: {
             query?: never;
@@ -3445,6 +3529,7 @@ export interface paths {
                                         src: string;
                                         col: string;
                                     }[];
+                                    mul?: number;
                                 } | {
                                     /** @enum {boolean} */
                                     blank: true;
@@ -3458,6 +3543,9 @@ export interface paths {
                                 /** @default false */
                                 total?: boolean;
                                 blankAs?: string;
+                                map?: {
+                                    [key: string]: string;
+                                };
                             }[];
                             /** @default false */
                             numberRow?: boolean;
@@ -3777,6 +3865,7 @@ export interface paths {
                                         src: string;
                                         col: string;
                                     }[];
+                                    mul?: number;
                                 } | {
                                     /** @enum {boolean} */
                                     blank: true;
@@ -3790,6 +3879,9 @@ export interface paths {
                                 /** @default false */
                                 total?: boolean;
                                 blankAs?: string;
+                                map?: {
+                                    [key: string]: string;
+                                };
                             }[];
                             /** @default false */
                             numberRow?: boolean;
@@ -4071,7 +4163,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
+                /** @description Saved. With warnings, issueFile is a base64 .xlsx of what to check (row, EMP_ID, column, problem, level) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4084,6 +4176,9 @@ export interface paths {
                             rows: number;
                             /** Format: date-time */
                             uploadedAt: string;
+                            warnings: number;
+                            issueFile: string | null;
+                            issueFileName: string | null;
                         };
                     };
                 };
@@ -4122,6 +4217,13 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Error"];
                     };
+                };
+                /** @description UPLOAD_REJECTED: the file has errors; details.issueFile (base64 .xlsx) and details.issueFileName list them all */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -4284,6 +4386,13 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Error"];
                     };
+                };
+                /** @description GENERATE_REJECTED: EMP_IDs missing from the master (R2) or from one of the 3 files; details.issueFile (base64 .xlsx) lists them */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -4789,6 +4898,7 @@ export interface components {
                             src: string;
                             col: string;
                         }[];
+                        mul?: number;
                     } | {
                         /** @enum {boolean} */
                         blank: true;
@@ -4802,6 +4912,9 @@ export interface components {
                     /** @default false */
                     total: boolean;
                     blankAs?: string;
+                    map?: {
+                        [key: string]: string;
+                    };
                 }[];
                 /** @default false */
                 numberRow: boolean;
