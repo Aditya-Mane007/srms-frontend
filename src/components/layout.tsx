@@ -63,7 +63,7 @@ export type Crumb = { label: string; to?: string }
 
 /** Top bar for each page: sidebar toggle, breadcrumbs, theme toggle. */
 /** `bare` skips the title row, for pages that draw their own header. */
-export function Page({ crumbs, actions, children, bare }: { crumbs: Crumb[]; actions?: ReactNode; children: ReactNode; bare?: boolean }) {
+export function Page({ crumbs, actions, children, bare, description }: { crumbs: Crumb[]; actions?: ReactNode; children: ReactNode; bare?: boolean; description?: ReactNode }) {
   const title = crumbs[crumbs.length - 1]?.label
   return (
     <>
@@ -90,7 +90,10 @@ export function Page({ crumbs, actions, children, bare }: { crumbs: Crumb[]; act
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto p-4">
         {!bare && (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-2xl font-semibold">{title}</h1>
+            <div>
+              <h1 className="text-2xl font-semibold">{title}</h1>
+              {description && <p className="text-muted-foreground">{description}</p>}
+            </div>
             {actions}
           </div>
         )}

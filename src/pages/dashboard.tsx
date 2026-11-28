@@ -1,11 +1,13 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { AlertCircleIcon, CheckCircle2Icon, CircleDashedIcon } from "lucide-react"
+import { AlertCircleIcon, CheckCircle2Icon, CircleDashedIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react"
 import { api, must } from "@/api/client"
 import { useCan } from "@/access"
 import { ALL, useCompanies, useSelection } from "@/data"
 import { Page } from "@/components/layout"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -15,6 +17,7 @@ const TAB: Record<string, string> = { company: "", clients: "?tab=clients", site
 const SLOTS = [["paysheet", "Paysheet"], ["attendance", "Attendance"], ["leave", "Leave"]] as const
 
 const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
 
 /** All companies overview for All companies users; otherwise the selected company's dashboard. */
@@ -74,7 +77,7 @@ function Activity({ items }: { items?: { at: string; userName: string | null; su
             {a.summary}
           </p>
           <p className="text-xs text-muted-foreground">
-            {a.userName ?? "Someone"} · {when(a.at)}
+            {a.userName ?? "System"} · {when(a.at)}
           </p>
         </li>
       ))}
@@ -100,8 +103,7 @@ function CompanyDashboard({ id, name }: { id?: string; name?: string }) {
   const uploaded = new Set(o?.month.uploads.map((u) => u.slot))
 
   return (
-    <Page crumbs={[{ label: "Dashboard" }]}>
-      <h2 className="text-lg font-semibold">{name ?? "…"}</h2>
+    <Page crumbs={[{ label: "Dashboard" }]} description={name ?? "…"}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Clients" value={c?.clients} />
         <Stat label="Sites" value={c?.sites} />
@@ -115,14 +117,16 @@ function CompanyDashboard({ id, name }: { id?: string; name?: string }) {
             <Lines />
           ) : (
             <div className="flex flex-col gap-3 text-sm">
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-wrap gap-2" aria-label="Uploads">
                 {SLOTS.map(([slot, label]) => {
                   const done = uploaded.has(slot)
                   const Icon = done ? CheckCircle2Icon : CircleDashedIcon
                   return (
-                    <li key={slot} className="flex items-center gap-2">
-                      <Icon aria-hidden className={done ? "size-4 text-primary" : "size-4 text-muted-foreground"} />
-                      {label}: {done ? "uploaded" : "not uploaded"}
+                    <li key={slot}>
+                      <Badge variant={done ? "default" : "outline"}>
+                        <Icon aria-hidden /> {label}
+                        <span className="sr-only">{done ? " uploaded" : " not uploaded"}</span>
+                      </Badge>
                     </li>
                   )
                 })}
@@ -130,9 +134,9 @@ function CompanyDashboard({ id, name }: { id?: string; name?: string }) {
               <p className="text-muted-foreground">
                 {o.month.generated ? `Generated ${when(o.month.generated.generatedAt)}${o.month.generated.generatedByName ? ` by ${o.month.generated.generatedByName}` : ""}` : "Not generated yet."}
               </p>
-              <Link className="text-primary underline-offset-2 hover:underline" to={`/companies/${id}?tab=registers`}>
-                Open registers
-              </Link>
+              <Button variant="outline" size="sm" className="self-start" render={<Link to={`/companies/${id}?tab=registers`} />}>
+                <FileSpreadsheetIcon /> Open registers
+              </Button>
             </div>
           )}
         </Section>
@@ -158,7 +162,7 @@ function CompanyDashboard({ id, name }: { id?: string; name?: string }) {
                         </p>
                       )}
                     </div>
-                    <span className="shrink-0 text-muted-foreground">{s.done ? "Done" : `${s.completed} of ${s.total}`} · {s.percent}%</span>
+                    <span className="shrink-0 text-muted-foreground">{s.done ? "Done" : `${s.completed} of ${s.total}`}</span>
                   </li>
                 )
               })}
@@ -183,14 +187,14 @@ function CompanyDashboard({ id, name }: { id?: string; name?: string }) {
                 <li key={g.id}>
                   <p className="font-medium">{monthLabel(g.month)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {g.generatedByName ?? "Someone"} · {when(g.generatedAt)}
+                    {g.generatedByName ?? "System"} · {when(g.generatedAt)}
                   </p>
                 </li>
               ))}
               <li>
-                <Link className="text-primary underline-offset-2 hover:underline" to={`/companies/${id}?tab=history`}>
-                  View history
-                </Link>
+                <Button variant="outline" size="sm" render={<Link to={`/companies/${id}?tab=history`} />}>
+                  <HistoryIcon /> View history
+                </Button>
               </li>
             </ul>
           )}
@@ -207,17 +211,16 @@ function AllCompanies() {
   const t = o?.totals
 
   return (
-    <Page crumbs={[{ label: "Dashboard" }]}>
-      <h2 className="text-lg font-semibold">All companies{o && ` · ${monthLabel(o.month)}`}</h2>
+    <Page crumbs={[{ label: "Dashboard" }]} description={`All companies${o ? ` · ${monthLabel(o.month)}` : ""}`}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Companies" value={t?.companies} hint={t && `${t.companiesSetUp} fully set up`} />
-        <Stat label="Clients" value={t?.clients} hint={t && `${t.sites} sites`} />
+        <Stat label="Clients" value={t?.clients} hint={t && plural(t.sites, "site")} />
         <Stat label="Employees" value={t?.employees} />
-        <Stat label="Registers generated" value={t?.generatedThisMonth} hint={t && `of ${t.companies} companies, this month`} />
+        <Stat label="Registers generated" value={t?.generatedThisMonth} hint={t && `This month, of ${plural(t.companies, "company", "companies")}`} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Section title="Companies" className="lg:col-span-2">
+        <Section title="Companies" className="lg:col-span-3">
           <Table>
             <TableHeader>
               <TableRow>
@@ -278,7 +281,7 @@ function AllCompanies() {
         </Section>
 
         {can("audit:read_all") && (
-          <Section title="Recent activity" className="lg:col-span-3">
+          <Section title="Recent activity" className="lg:col-span-2">
             <Activity items={o?.recentActivity} />
           </Section>
         )}

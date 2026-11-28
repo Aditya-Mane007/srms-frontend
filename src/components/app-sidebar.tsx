@@ -78,7 +78,7 @@ function CompanySwitcher() {
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{all ? "All companies" : (company?.name ?? "No companies assigned")}</span>
-              <span className="truncate text-xs">{all ? `${companies.length} companies` : company ? company.code : "Ask your admin for access"}</span>
+              <span className="truncate text-xs">{all ? `${companies.length} ${companies.length === 1 ? "company" : "companies"}` : company ? company.code : "Ask your admin for access"}</span>
             </div>
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
