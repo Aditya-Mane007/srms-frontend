@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { KeyRoundIcon, LockIcon, SearchIcon, MailPlusIcon, PowerIcon, SaveIcon, SendIcon } from "lucide-react"
+import { Building2Icon, KeyRoundIcon, LockIcon, SearchIcon, MailPlusIcon, PowerIcon, SaveIcon, SendIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { useCan, usePermissions } from "@/access"
@@ -75,6 +75,8 @@ function AccessFields({ roleIds = [], companyIds = [] }: { roleIds?: string[]; c
   const { data: roles = [] } = useRoles()
   const { data: companies = [] } = useCompanies()
   const isSuper = roles.some((r) => r.system === "SUPER_ADMIN" && roleIds.includes(r.id))
+  // a saved role with All companies access reaches every company; per-company rows don't apply
+  const allVia = roles.find((r) => roleIds.includes(r.id) && (r.system === "SUPER_ADMIN" || r.permissions.includes("companies:all")))
   return (
     <>
       {can("roles:manage") && (
@@ -93,7 +95,18 @@ function AccessFields({ roleIds = [], companyIds = [] }: { roleIds?: string[]; c
             }))}
         />
       )}
-      {can("companies:assign") && (
+      {can("companies:assign") && allVia && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-medium">Companies</legend>
+          {/* keep any per-company rows as they are on save */}
+          {companyIds.map((v) => <input key={v} type="hidden" name="companyIds" value={v} />)}
+          <p className="flex items-center gap-2 rounded-lg border bg-muted/30 p-3 text-sm">
+            <Building2Icon className="size-4 text-muted-foreground" aria-hidden />
+            All {companies.length} companies, through the {allVia.name} role.
+          </p>
+        </fieldset>
+      )}
+      {can("companies:assign") && !allVia && (
         <PickList
           name="companyIds"
           label="Companies"
