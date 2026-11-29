@@ -29,7 +29,7 @@ const Ctx = createContext<{
 } | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<Auth>(() => (hint() ? { status: "loading" } : { status: "out" }))
+  const [auth, setAuth] = useState<Auth>(() => (hint() || !navigator.onLine ? { status: "loading" } : { status: "out" }))
   const qc = useQueryClient()
 
   const loadMe = useCallback(async () => {
