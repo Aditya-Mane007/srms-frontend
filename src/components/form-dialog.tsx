@@ -1,5 +1,6 @@
-import { SaveIcon, XIcon } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { PencilIcon, SaveIcon, Trash2Icon, XIcon } from "lucide-react"
+import { useEffect, useState, type ReactNode } from "react"
+import { useBlocker } from "react-router"
 import { useCan } from "@/access"
 import { useSubmit } from "@/components/layout"
 import { Button } from "@/components/ui/button"
@@ -35,15 +36,23 @@ export function FormDialog({
 }) {
   const [own, setOwn] = useState(false)
   const open = openProp ?? own
-  const setOpen = (o: boolean) => (onOpenChange ?? setOwn)(o)
+  const [dirty, setDirty] = useState(false)
+  const [ask, setAsk] = useState(false)
+  const setOpen = (o: boolean) => {
+    if (o) setDirty(false)
+    ;(onOpenChange ?? setOwn)(o)
+  }
   const { busy, onSubmit } = useSubmit(async (d) => {
     await onSave(d)
+    setDirty(false)
     setOpen(false)
   })
+  // Cancel, X, Esc and clicking outside all close through here: ask first when something was typed
+  const close = (o: boolean) => (!o && dirty ? setAsk(true) : setOpen(o))
   const can = useCan()
   if (need && !can(...need)) return null
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={close}>
       {trigger && <DialogTrigger render={<Button variant="outline" />}>{trigger}</DialogTrigger>}
       <DialogContent className="flex max-h-[90svh] flex-col gap-0 sm:max-w-lg">
         <DialogHeader className="-mx-4 -mt-4 shrink-0 border-b p-4 pr-12">
@@ -51,7 +60,7 @@ export function FormDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {/* header and footer stay put; only the fields scroll */}
-        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form onSubmit={onSubmit} onInput={() => setDirty(true)} onChange={() => setDirty(true)} className="flex min-h-0 flex-1 flex-col">
           <FieldGroup className="-mx-4 min-h-0 w-auto my-2 overflow-y-auto px-4 py-1">
             {children}
           </FieldGroup>
@@ -64,9 +73,40 @@ export function FormDialog({
             </Button>
           </DialogFooter>
         </form>
+        <DiscardDialog open={ask} onKeep={() => setAsk(false)} onDiscard={() => (setAsk(false), setOpen(false))} />
       </DialogContent>
     </Dialog>
   )
+}
+
+/** "Discard changes?" before unsaved edits are lost. */
+export function DiscardDialog({ open, onKeep, onDiscard }: { open: boolean; onKeep: () => void; onDiscard: () => void }) {
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onKeep()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="-mx-4 -mt-4 border-b p-4 pr-12">
+          <DialogTitle>Discard changes?</DialogTitle>
+          <DialogDescription>You have unsaved changes. If you leave now, they won't be saved.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={onKeep}><PencilIcon /> Keep editing</Button>
+          <Button variant="destructive" onClick={onDiscard}><Trash2Icon /> Discard</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Asks before leaving the page (links, Back) or closing the tab while there are unsaved changes. */
+export function LeaveGuard({ when }: { when: boolean }) {
+  const blocker = useBlocker(when)
+  useEffect(() => {
+    if (!when) return
+    const stop = (e: BeforeUnloadEvent) => e.preventDefault()
+    addEventListener("beforeunload", stop)
+    return () => removeEventListener("beforeunload", stop)
+  }, [when])
+  return <DiscardDialog open={blocker.state === "blocked"} onKeep={() => blocker.reset?.()} onDiscard={() => blocker.proceed?.()} />
 }
 
 /** Yes/no question before an action; closes when `onConfirm` resolves, shows its error otherwise. */

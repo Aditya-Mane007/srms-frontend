@@ -72,7 +72,8 @@ export function DataTable<T>({
   searchLabel?: string
   /** labels for the status filter; omit for lists without a status */
   status?: { active: string; inactive: string }
-  empty?: string
+  /** text, or a headline + line; the toolbar's buttons (e.g. Add …) repeat under it as the next step */
+  empty?: string | { title: string; text: string }
   /** "auto" grows with its rows; "fill" takes the parent's free height (flex-1) and scrolls the rows inside */
   height?: "auto" | "fill"
   /** extra buttons (e.g. Add …), shown right after Refresh */
@@ -217,8 +218,21 @@ export function DataTable<T>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={span} className="h-16 text-center text-muted-foreground">
-                  {q || st ? "No matches." : empty}
+                <TableCell colSpan={span} className="h-16 text-center text-muted-foreground whitespace-normal">
+                  {q || st ? (
+                    <>
+                      No matches.{" "}
+                      <Button variant="link" className="h-auto p-0" onClick={() => set({ q: null, status: null })}>Clear search</Button>
+                    </>
+                  ) : typeof empty === "string" ? (
+                    empty
+                  ) : (
+                    <div className="flex flex-col items-center gap-1 py-6">
+                      <span className="font-medium text-foreground">{empty.title}</span>
+                      <span>{empty.text}</span>
+                      {toolbar && <div className="mt-3 flex gap-2">{toolbar}</div>}
+                    </div>
+                  )}
                 </TableCell>
               </TableRow>
             )}

@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { api, errorMessage, must, type Schemas } from "@/api/client"
 import { usePermissions } from "@/access"
 import { useStates } from "@/data"
+import { LeaveGuard } from "@/components/form-dialog"
 import { ErrorText, Page } from "@/components/layout"
 import { HeadingPreview } from "@/pages/registers"
 import { Button } from "@/components/ui/button"
@@ -228,6 +229,7 @@ export function RegisterEditorPage() {
   }
 
   const theme = def.theme ?? {}
+  const dirty = name !== r.name || JSON.stringify(def) !== JSON.stringify(r.definition)
   return (
     <Page
       crumbs={[...crumbs, { label: r.name, to: `/registers/${r.id}` }, { label: "Edit" }]}
@@ -242,6 +244,7 @@ export function RegisterEditorPage() {
         </div>
       }
     >
+      <LeaveGuard when={dirty && !busy} />
       {/* left: the parts; right: the heading preview (desktop-only editor) */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Tabs defaultValue="title">

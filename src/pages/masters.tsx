@@ -83,6 +83,7 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/skill-categories", { params: { path: { id: companyId }, query } })}
           rowKey={(c) => c.id}
           searchLabel="Search categories"
+          empty={{ title: "Add a skill category", text: "Skilled, semi-skilled and so on; minimum wages are set per category." }}
           columns={[
             { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
             { key: "name", label: "Name", cell: (c) => c.name },
@@ -135,6 +136,7 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/minimum-wages", { params: { path: { id: companyId }, query } })}
           rowKey={(w) => w.id}
           searchLabel="Search by category"
+          empty={{ title: "Add a minimum wage", text: "The wage each skill category must be paid from a date onwards." }}
           columns={[
             { key: "category", label: "Category", cell: (w) => w.category.name },
             { key: "valid", label: "Valid", cell: (w) => `${ddmmyyyy(w.validFrom)} to ${ddmmyyyy(w.validTo)}` },
@@ -173,6 +175,7 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/designations", { params: { path: { id: companyId }, query } })}
           rowKey={(d) => d.designation}
           searchLabel="Search designations"
+          empty={{ title: "Add a designation", text: "Job titles, each in a skill category." }}
           columns={[
             { key: "designation", label: "Designation", cell: (d) => d.designation },
             { key: "category", label: "Skill category", cell: (d) => catName(d.skillCategoryId) },

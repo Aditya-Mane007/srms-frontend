@@ -39,11 +39,37 @@ export const setOnSignedOut = (fn: () => void) => {
   onSignedOut = fn
 }
 
-async function authFetch(input: Request): Promise<Response> {
+/** Bytes sent so far of the request body; total is 0 when unknown. */
+export type Progress = (sent: number, total: number) => void
+
+// fetch can't report upload progress, so bodies that need it go through XMLHttpRequest
+async function xhr(req: Request, onProgress: Progress): Promise<Response> {
+  const body = await req.blob()
+  return new Promise((ok, fail) => {
+    const x = new XMLHttpRequest()
+    x.open(req.method, req.url)
+    x.withCredentials = true
+    x.responseType = "blob"
+    req.headers.forEach((v, k) => x.setRequestHeader(k, v))
+    x.upload.onprogress = (e) => onProgress(e.loaded, e.lengthComputable ? e.total : 0)
+    x.onload = () => {
+      const headers = new Headers()
+      for (const line of x.getAllResponseHeaders().trim().split(/\r?\n/)) {
+        const i = line.indexOf(":")
+        if (i > 0) headers.append(line.slice(0, i).trim(), line.slice(i + 1).trim())
+      }
+      ok(new Response([101, 204, 205, 304].includes(x.status) ? null : x.response, { status: x.status, headers }))
+    }
+    x.onerror = () => fail(new TypeError("Failed to fetch"))
+    x.send(body)
+  })
+}
+
+export async function authFetch(input: Request, onProgress?: Progress): Promise<Response> {
   const retry = input.clone()
   const send = (req: Request) => {
     if (accessToken) req.headers.set("Authorization", `Bearer ${accessToken}`)
-    return fetch(req, { credentials: "include" })
+    return onProgress ? xhr(req, onProgress) : fetch(req, { credentials: "include" })
   }
   const res = await send(input)
   if (res.status === 403) onAccessChanged()
@@ -57,8 +83,8 @@ async function authFetch(input: Request): Promise<Response> {
 export const api = createClient<paths>({ baseUrl: BASE, fetch: authFetch })
 
 /** Signed-in fetch for raw file bodies (uploads, ZIP downloads); throws the API's error message. */
-export async function send(path: string, init?: RequestInit): Promise<Response> {
-  const res = await authFetch(new Request(BASE + path, init))
+export async function send(path: string, init?: RequestInit, onProgress?: Progress): Promise<Response> {
+  const res = await authFetch(new Request(BASE + path, init), onProgress)
   if (!res.ok) {
     const body = await res.json().catch(() => undefined)
     // keeps the error body so callers can read `error.details` (e.g. an issue file)

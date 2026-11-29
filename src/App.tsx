@@ -1,5 +1,5 @@
 import { lazy } from "react"
-import { BrowserRouter, Route, Routes } from "react-router"
+import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from "react-router"
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { NotFoundPage, RequireCan } from "@/access"
@@ -28,13 +28,10 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
 })
 
-export default function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <BrowserRouter>
-            <Routes>
+// a data router, so pages can block navigation (useBlocker) when they have unsaved changes
+const router = createBrowserRouter(
+  createRoutesFromElements(
+            <>
               {/* paths match the links the backend emails */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -54,8 +51,16 @@ export default function App() {
                 <Route path="users" element={<RequireCan any={["users:manage", "companies:assign"]}><UsersPage /></RequireCan>} />
                 <Route path="roles" element={<RequireCan any={["roles:manage", "users:manage"]}><RolesPage /></RequireCan>} />
               </Route>
-            </Routes>
-          </BrowserRouter>
+            </>
+  ),
+)
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+            <RouterProvider router={router} />
           <Toaster />
         </TooltipProvider>
       </AuthProvider>

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { UploadIcon } from "lucide-react"
+import { LoaderIcon, UploadIcon } from "lucide-react"
 
 /**
  * File picker in two sizes: "input" where space is tight, "dropzone" (drag and drop or click) where there's room.
@@ -59,5 +59,27 @@ export function FileUpload({
       <span className="text-muted-foreground">Drag and drop here, or click to browse{hint && ` · ${hint}`}</span>
       {input}
     </label>
+  )
+}
+
+const mb = (b: number) => (b / 1048576).toFixed(1)
+
+/** Upload bar: "Uploading 3.2 of 8.4 MB · 38%", then "Checking the file…" while the server reads it. */
+export function UploadProgress({ name, sent, total }: { name: string; sent: number; total: number }) {
+  const pct = total ? Math.round((sent / total) * 100) : 0
+  return (
+    <div role="status" className="flex flex-col gap-1.5 text-sm">
+      <span className="break-all">{name}</span>
+      <div role="progressbar" aria-label={`Uploading ${name}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="flex items-center gap-1.5 text-muted-foreground">
+        {total && sent >= total ? (
+          <><LoaderIcon className="size-4 animate-spin" aria-hidden /> Checking the file…</>
+        ) : (
+          `Uploading ${mb(sent)} of ${mb(total)} MB · ${pct}%`
+        )}
+      </span>
+    </div>
   )
 }

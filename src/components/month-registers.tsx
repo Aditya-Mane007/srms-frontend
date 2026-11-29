@@ -8,7 +8,7 @@ import { api, must, send } from "@/api/client"
 import type { paths } from "@/api/schema"
 import { useCan } from "@/access"
 import { ErrorText } from "@/components/layout"
-import { FileUpload } from "@/components/file-upload"
+import { FileUpload, UploadProgress } from "@/components/file-upload"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonRows } from "@/components/skeletons"
@@ -205,6 +205,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
     queryFn: () => must(api.GET("/companies/{id}/months/{month}/uploads", { params: { path: { id: companyId, month } } })).then((r) => r.data),
   })
   const [busy, setBusy] = useState<Slot | "generate" | null>(null)
+  const [sent, setSent] = useState({ name: "", sent: 0, total: 0 })
   const [problems, setProblems] = useState<Partial<Record<Slot, string>>>({})
   // issue files from this browser's last upload/generate per month; the server does not keep them
   const [issueMap, setIssueMap] = useState<Record<string, Issues | null>>({})
@@ -236,12 +237,13 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
     setProblems((p) => ({ ...p, [slot]: why ?? undefined }))
     if (why) return
     setBusy(slot)
+    setSent({ name: f.name, sent: 0, total: f.size })
     await track(`Uploading ${f.name} (${slot}, ${monthLabel(month)})`, async () => {
       const res = await send(`${base}/uploads/${slot}?fileName=${encodeURIComponent(f.name)}`, {
         method: "PUT",
         headers: { "Content-Type": f.type || "application/octet-stream" },
         body: f,
-      }).catch(keepIssues(slot))
+      }, (n, t) => setSent({ name: f.name, sent: n, total: t || f.size })).catch(keepIssues(slot))
       const out = (await res.json()) as Upload
       setIssues(slot, out.warnings ? issuesFrom(out, out.warnings) : null)
       await qc.invalidateQueries({ queryKey: key })
@@ -304,7 +306,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
               )}
               {can("monthly:upload") &&
                 (busy === slot ? (
-                  <p role="status" className="flex items-center gap-2 text-sm"><LoaderIcon className="size-4 animate-spin" aria-hidden /> Uploading…</p>
+                  <UploadProgress {...sent} />
                 ) : (
                   <FileUpload
                     accept=".xls,.xlsx"

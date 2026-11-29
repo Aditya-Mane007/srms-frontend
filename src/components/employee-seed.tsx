@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { DownloadIcon, SaveIcon, UploadIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
-import { api, errorMessage, type Schemas } from "@/api/client"
-import { FileUpload } from "@/components/file-upload"
+import { api, authFetch, errorMessage, type Schemas } from "@/api/client"
+import { FileUpload, UploadProgress } from "@/components/file-upload"
 import { ErrorText } from "@/components/layout"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -36,12 +36,14 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
   const [state, setState] = useState<State>({ step: "pick" })
   const [error, setError] = useState<string | null>(null)
 
+  const [sent, setSent] = useState({ name: "", sent: 0, total: 0 })
   const send = async (file: File, dryRun: boolean) => {
     const { data, error: err } = await api.POST("/companies/{id}/employees/seed", {
       params: { path: { id: companyId }, query: dryRun ? { dryRun: "true" } : {} },
       body: file as unknown as string,
       bodySerializer: (b) => b as unknown as BodyInit,
       headers: { "Content-Type": XLSX },
+      fetch: (req) => authFetch(req, (n, t) => setSent({ name: file.name, sent: n, total: t || file.size })),
     })
     const e = err as { error?: { code?: string; details?: unknown } } | undefined
     if (e?.error?.code === "SEED_REJECTED") return setState({ step: "rejected", file, errors: e.error.details as RowError[] })
@@ -105,7 +107,7 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
         />
       )}
       {(state.step === "checking" || state.step === "saving") && (
-        <p role="status">{state.step === "checking" ? `Checking ${state.file.name}…` : "Saving…"}</p>
+        <UploadProgress {...sent} />
       )}
       <ErrorText error={error} />
 

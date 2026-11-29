@@ -304,7 +304,7 @@ export function CompanyPage() {
             rowKey={(c) => c.id}
             searchLabel="Search clients"
             status={{ active: "Active", inactive: "Inactive" }}
-            empty="No clients yet."
+            empty={{ title: "Add your first client", text: "Clients hold the sites and employees you generate registers for." }}
             columns={[
               { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
               {
@@ -486,7 +486,7 @@ export function ClientPage() {
               rowKey={(s) => s.id}
               searchLabel="Search sites"
               status={{ active: "Active", inactive: "Inactive" }}
-              empty="No sites yet."
+              empty={{ title: "Add the first site", text: "Each site is a location where this client's employees work." }}
               columns={[
                 { key: "siteCode", label: "Site code", className: "font-mono", cell: (s) => s.siteCode },
                 { key: "name", label: "Name", cell: (s) => s.name },

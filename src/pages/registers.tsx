@@ -43,7 +43,7 @@ export function RegistersPage() {
         rowKey={(r) => r.id}
         searchLabel="Search registers"
         status={{ active: "Active", inactive: "Inactive" }}
-        empty={`No registers for ${stateName} yet.`}
+        empty={{ title: `No registers for ${stateName} yet`, text: "Add one to start generating this state's registers." }}
         toolbar={
           <Select
             items={active.map((s) => ({ value: s.code, label: s.name }))}
