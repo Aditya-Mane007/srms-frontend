@@ -57,7 +57,7 @@ function Stat({ label, value, hint }: { label: string; value?: ReactNode; hint?:
 
 function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <Card className={className}>
+    <Card className={`shrink-0 ${className ?? ""}`}>
       <CardHeader className="flex items-center justify-between">
         <CardTitle>{title}</CardTitle>
         {aside && <span className="text-sm text-muted-foreground">{aside}</span>}

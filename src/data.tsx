@@ -76,10 +76,11 @@ export const locationCode = (location: string) =>
 /** Switcher value meaning "every company" (only for users with All companies access). */
 export const ALL = "all"
 type Pick = { companyId?: string; clientId?: string }
+// per tab (sessionStorage): every new visit starts at the default, All companies for users with access to all
 const KEY = "srms.selection"
 const load = (): Pick => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Pick
+    return JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Pick
   } catch {
     return {}
   }
@@ -99,7 +100,7 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
   const select = (p: Pick) => {
     setSel(p)
     try {
-      localStorage.setItem(KEY, JSON.stringify(p))
+      sessionStorage.setItem(KEY, JSON.stringify(p))
     } catch {
       /* storage blocked: the pick lasts for this tab only */
     }
