@@ -2129,8 +2129,11 @@ export interface paths {
                                 setupPercent: number;
                                 employees: number;
                                 uploads: number;
+                                missingSlots: ("paysheet" | "attendance" | "leave")[];
                                 /** Format: date-time */
                                 generatedAt: string | null;
+                                /** @enum {string} */
+                                registerStatus: "not_started" | "uploading" | "ready" | "generated";
                             }[];
                             /** @description at most 10; one line per company */
                             attention: {

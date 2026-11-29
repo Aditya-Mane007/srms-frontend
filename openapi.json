@@ -4419,12 +4419,32 @@
                             "minimum": 0,
                             "maximum": 3
                           },
+                          "missingSlots": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "paysheet",
+                                "attendance",
+                                "leave"
+                              ]
+                            }
+                          },
                           "generatedAt": {
                             "type": [
                               "string",
                               "null"
                             ],
                             "format": "date-time"
+                          },
+                          "registerStatus": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "uploading",
+                              "ready",
+                              "generated"
+                            ]
                           }
                         },
                         "required": [
@@ -4434,7 +4454,9 @@
                           "setupPercent",
                           "employees",
                           "uploads",
-                          "generatedAt"
+                          "missingSlots",
+                          "generatedAt",
+                          "registerStatus"
                         ]
                       }
                     },

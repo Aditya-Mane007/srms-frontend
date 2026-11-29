@@ -20,6 +20,13 @@ const OK = "border-transparent bg-accent text-accent-foreground"
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+/** Working-month register status: label and badge colours (gray, amber, theme blue, green). */
+const STATUS = {
+  not_started: ["Not started", "border-transparent bg-muted text-muted-foreground"],
+  uploading: ["Uploading", WARN],
+  ready: ["Ready to generate", OK],
+  generated: ["Generated", "border-transparent bg-green-500/10 text-green-700 dark:text-green-400"],
+} as const
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
 
 /** All companies overview for All companies users; otherwise the selected company's dashboard. */
@@ -269,14 +276,13 @@ function AllCompanies() {
               <TableHead>Company</TableHead>
               <TableHead>Setup</TableHead>
               <TableHead className="text-right">Employees</TableHead>
-              <TableHead>Uploads</TableHead>
-              <TableHead>Registers</TableHead>
+              <TableHead>Register status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {!o ? (
               <TableRow>
-                <TableCell colSpan={5}>
+                <TableCell colSpan={4}>
                   <Lines />
                 </TableCell>
               </TableRow>
@@ -296,8 +302,16 @@ function AllCompanies() {
                     </span>
                   </TableCell>
                   <TableCell className="text-right">{c.employees}</TableCell>
-                  <TableCell>{c.uploads} of 3</TableCell>
-                  <TableCell>{c.generatedAt ? <Badge className={OK}>Generated</Badge> : <Badge className={WARN}>Not generated</Badge>}</TableCell>
+                  <TableCell>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Badge className={STATUS[c.registerStatus][1]}>{STATUS[c.registerStatus][0]}</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {c.registerStatus === "generated" && c.generatedAt
+                          ? new Date(c.generatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+                          : c.registerStatus === "uploading" && `Missing ${c.missingSlots.join(", ")}`}
+                      </span>
+                    </span>
+                  </TableCell>
                 </TableRow>
               ))
             )}
