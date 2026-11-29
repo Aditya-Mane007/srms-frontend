@@ -115,6 +115,12 @@ export function Search() {
             </CommandGroup>
           )}
         </CommandList>
+        <div className="flex items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground">
+          <span><kbd className="rounded border bg-muted px-1 font-sans text-[10px]">↑</kbd> <kbd className="rounded border bg-muted px-1 font-sans text-[10px]">↓</kbd> to move</span>
+          <span><kbd className="rounded border bg-muted px-1 font-sans text-[10px]">Enter</kbd> to open</span>
+          <span><kbd className="rounded border bg-muted px-1 font-sans text-[10px]">Esc</kbd> to close</span>
+          <span className="ml-auto">Clients and employees need 2+ letters</span>
+        </div>
         </Command>
       </CommandDialog>
     </>
