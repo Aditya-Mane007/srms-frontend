@@ -12,7 +12,7 @@ export function ErrorScreen({ full }: { full?: boolean }) {
       .writeText(`${message}\nPage: ${location.href}\nTime: ${new Date().toISOString()}`)
       .then(() => toast.success("Error details copied"), () => toast.error("Couldn't copy. Select the text and copy it instead."))
   return (
-    <div role="alert" className={`flex flex-col items-center justify-center gap-2 p-6 text-center ${full ? "h-svh" : "flex-1 py-16"}`}>
+    <div role="alert" className={`flex flex-col items-center gap-2 overflow-y-auto p-6 text-center *:first:mt-auto *:last:mb-auto ${full ? "h-svh" : "min-h-0 flex-1 py-16"}`}>
       <span className="mb-2 grid size-12 place-items-center rounded-full bg-destructive/10 text-destructive">
         <TriangleAlertIcon className="size-6" aria-hidden />
       </span>
