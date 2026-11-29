@@ -8,6 +8,7 @@ import { api, must, send } from "@/api/client"
 import type { paths } from "@/api/schema"
 import { useCan } from "@/access"
 import { ErrorText } from "@/components/layout"
+import { Ago } from "@/components/ago"
 import { FileUpload, UploadProgress } from "@/components/file-upload"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -118,7 +119,7 @@ export function GenerationHistory({ companyId }: { companyId: string }) {
               gens.map((g) => (
                 <TableRow key={g.id}>
                   <TableCell>{monthLabel(g.month)}</TableCell>
-                  <TableCell>{format(new Date(g.generatedAt), "dd MMM, yyyy HH:mm")}</TableCell>
+                  <TableCell><Ago iso={g.generatedAt} /></TableCell>
                   <TableCell>{g.generatedByName}</TableCell>
                   <TableCell className="font-mono text-xs">{g.fileName}</TableCell>
                   <TableCell>{fileSize(g.size)}</TableCell>
@@ -301,7 +302,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
               </div>
               {u && (
                 <p className="text-sm text-muted-foreground">
-                  <span className="break-all text-foreground">{u.fileName}</span> · {u.rows} rows · {format(new Date(u.uploadedAt), "dd MMM, yyyy HH:mm")}
+                  <span className="break-all text-foreground">{u.fileName}</span> · {u.rows} rows · <Ago iso={u.uploadedAt} />
                 </p>
               )}
               {can("monthly:upload") &&

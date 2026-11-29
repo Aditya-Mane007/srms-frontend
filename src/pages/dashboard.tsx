@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Ago } from "@/components/ago"
 
 /** Company-page tab each setup step links to. */
 const TAB: Record<string, string> = { company: "", clients: "?tab=clients", sites: "?tab=clients", masters: "?tab=masters", employees: "?tab=employees" }
@@ -27,7 +28,6 @@ const STATUS = {
   ready: ["Ready to generate", OK],
   generated: ["Generated", "border-transparent bg-green-500/10 text-green-700 dark:text-green-400"],
 } as const
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
 
 /** All companies overview for All companies users; otherwise the selected company's dashboard. */
 export function DashboardPage() {
@@ -96,7 +96,7 @@ function Activity({ items }: { items?: { at: string; userName: string | null; su
             <span className="truncate">{a.summary}</span>
           </span>
           <span className="shrink-0 text-xs text-muted-foreground">
-            {a.userName ?? "System"} · {when(a.at)}
+            {a.userName ?? "System"} · <Ago iso={a.at} />
           </span>
         </li>
       ))}
@@ -169,7 +169,7 @@ function CompanyDashboard({ id, label }: { id?: string; label?: string }) {
                   <span>Generated</span>
                   {o.month.generated ? (
                     <span className="text-muted-foreground">
-                      {when(o.month.generated.generatedAt)}
+                      <Ago iso={o.month.generated.generatedAt} />
                       {o.month.generated.generatedByName && ` · ${o.month.generated.generatedByName}`}
                     </span>
                   ) : (
@@ -223,7 +223,7 @@ function CompanyDashboard({ id, label }: { id?: string; label?: string }) {
                     <li key={g.id}>
                       <span>{monthLabel(g.month)}</span>
                       <span className="text-xs text-muted-foreground">
-                        {g.generatedByName ?? "System"} · {when(g.generatedAt)}
+                        {g.generatedByName ?? "System"} · <Ago iso={g.generatedAt} />
                       </span>
                     </li>
                   ))}

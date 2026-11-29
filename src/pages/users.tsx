@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input"
 import { useCompanies } from "@/data"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useGrantable, useRoles } from "@/pages/roles"
+import { Ago } from "@/components/ago"
 
 const ids = (d: FormData, k: string) => d.getAll(k).map(String)
 
@@ -200,7 +201,7 @@ export function UsersPage() {
         columns={[
           { key: "name", label: "Name", cell: (u) => u.name },
           { key: "email", label: "Email", cell: (u) => u.email },
-          { key: "lastLogin", label: "Last sign-in", cell: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString("en-IN") : "Never") },
+          { key: "lastLogin", label: "Last sign-in", cell: (u) => (u.lastLoginAt ? <Ago iso={u.lastLoginAt} /> : "Never") },
           { key: "status", label: "Status", cell: (u) => <StatusBadge active={u.active} off="Disabled" /> },
         ]}
         actions={(u) => (

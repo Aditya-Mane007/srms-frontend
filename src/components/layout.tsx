@@ -1,5 +1,5 @@
 import { toast } from "sonner"
-import { Fragment, Suspense, useState, type FormEvent, type ReactNode } from "react"
+import { Fragment, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { Link, Navigate, Outlet, useLocation } from "react-router"
 import { MoonIcon, SunIcon } from "lucide-react"
 import { usePermissions } from "@/access"
@@ -7,6 +7,7 @@ import { useAuth } from "@/auth"
 import { SelectionProvider } from "@/data"
 import { AppSidebar } from "@/components/app-sidebar"
 import { Button } from "@/components/ui/button"
+import { Search } from "@/components/search"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -49,9 +50,13 @@ export function AppLayout() {
   return (
     <SelectionProvider>
       <SidebarProvider>
+        {/* first Tab stop: keyboard users jump past the sidebar */}
+        <a href="#main" className="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:ring-3 focus:ring-ring/50">
+          Skip to content
+        </a>
         <AppSidebar />
         {/* min-w-0 + overflow-hidden: wide content scrolls inside the page body, never the whole screen */}
-        <SidebarInset className="h-svh min-w-0 overflow-hidden">
+        <SidebarInset id="main" tabIndex={-1} className="h-svh min-w-0 overflow-hidden outline-none">
           <Suspense fallback={<div className="p-4"><PageSkeleton /></div>}>
             <Outlet />
           </Suspense>
@@ -67,6 +72,10 @@ export type Crumb = { label: string; to?: string }
 /** `bare` skips the title row, for pages that draw their own header. */
 export function Page({ crumbs, actions, children, bare, description }: { crumbs: Crumb[]; actions?: ReactNode; children: ReactNode; bare?: boolean; description?: ReactNode }) {
   const title = crumbs[crumbs.length - 1]?.label
+  // the tab title names the page, so screen readers and the browser's tab list can tell pages apart
+  useEffect(() => {
+    if (typeof title === "string") document.title = `${title} · SRMS`
+  }, [title])
   return (
     <>
       <header className="flex h-[55px] shrink-0 items-center gap-2 border-b px-4">
@@ -85,7 +94,8 @@ export function Page({ crumbs, actions, children, bare, description }: { crumbs:
             ))}
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <Search />
           <ThemeToggle />
         </div>
       </header>
