@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CopyIcon, FileSpreadsheetIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
+import { CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { usePermissions } from "@/access"
@@ -71,11 +71,22 @@ export function RegistersPage() {
               </Link>
             ),
           },
+          { key: "document", label: "Document", cell: (r) => <DocType word={r.kind === "WORD"} /> },
           { key: "type", label: "Type", cell: (r) => <TypeBadge common={r.common} /> },
           { key: "status", label: "Status", cell: (r) => <StatusBadge active={r.active} /> },
         ]}
       />
     </Page>
+  )
+}
+
+/** Word or Excel output, icon + text. */
+function DocType({ word }: { word: boolean }) {
+  const Icon = word ? FileTextIcon : FileSpreadsheetIcon
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon aria-hidden className="size-4 text-muted-foreground" /> {word ? "Word" : "Excel"}
+    </span>
   )
 }
 
@@ -166,7 +177,7 @@ export function RegisterPage() {
       <Page bare crumbs={[...crumbs, { label: r.name }]}>
         {head}
         <div className={profileGrid}>
-          <InfoPanel items={[...base, ["Format", "Word template"], ["Employees", WORD_POPULATION[d.population]]]} />
+          <InfoPanel items={[...base, ["Document", <DocType key="d" word />], ["Employees", WORD_POPULATION[d.population]]]} />
         </div>
       </Page>
     )
@@ -177,6 +188,7 @@ export function RegisterPage() {
         <InfoPanel
           items={[
             ...base,
+            ["Document", <DocType key="d" word={false} />],
             ["Layout", d.layout === "employee_rows" ? "One row per employee" : "One sheet per employee"],
             ["Employees", d.population === "month" ? "Paid in the month" : "All employees"],
             ["Page", d.page.size === "auto" ? "Auto" : `${d.page.size} ${d.page.orientation}`],
