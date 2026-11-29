@@ -7,6 +7,19 @@ type Auth =
   | { status: "out" }
   | { status: "in"; me: Schemas["Me"] }
 
+// "this browser was signed in" (no token, just a flag): decides splash vs. login form before the session check answers
+const HINT = "srms.signedIn"
+const hint = (on?: boolean) => {
+  try {
+    if (on === undefined) return localStorage.getItem(HINT) === "1"
+    if (on) localStorage.setItem(HINT, "1")
+    else localStorage.removeItem(HINT)
+  } catch {
+    /* storage blocked: always show the splash */
+  }
+  return true
+}
+
 const Ctx = createContext<{
   auth: Auth
   login: (email: string, password: string) => Promise<void>
@@ -14,16 +27,18 @@ const Ctx = createContext<{
 } | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<Auth>({ status: "loading" })
+  const [auth, setAuth] = useState<Auth>(() => (hint() ? { status: "loading" } : { status: "out" }))
   const qc = useQueryClient()
 
   const loadMe = useCallback(async () => {
     const me = await must(api.GET("/me"))
+    hint(true)
     setAuth({ status: "in", me })
   }, [])
 
   const signOut = useCallback(() => {
     setAccessToken(null)
+    hint(false)
     qc.clear()
     setAuth({ status: "out" })
   }, [qc])

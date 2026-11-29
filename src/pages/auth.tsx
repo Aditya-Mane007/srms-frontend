@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react"
 import { ErrorText, str, useSubmit } from "@/components/layout"
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router"
 import { api, must } from "@/api/client"
+import { Splash } from "@/components/skeletons"
 import { useAuth } from "@/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -42,6 +43,8 @@ export function LoginPage() {
   const from = state?.from ?? "/"
   const { busy, onSubmit } = useSubmit((d) => login(str(d, "email"), str(d, "password")))
   if (auth.status === "in") return <Navigate to={from} replace />
+  // the session check is still running: don't flash the form at someone who is already signed in
+  if (auth.status === "loading") return <Splash />
   return (
     <AuthCard title="Welcome back" subtitle="Sign in to SRMS">
       <form onSubmit={onSubmit} className="contents">
