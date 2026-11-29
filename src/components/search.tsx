@@ -72,11 +72,11 @@ export function Search() {
       <Button variant="outline" size="sm" className="text-muted-foreground" onClick={() => setOpen(true)}>
         <SearchIcon /> Search <kbd className="ml-2 hidden rounded border px-1 text-[10px] sm:inline">Ctrl K</kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Find a company, client, employee or page">
+      <CommandDialog className="top-[15%] sm:max-w-2xl" open={open} onOpenChange={setOpen} title="Search" description="Find a company, client, employee or page">
         {/* results are filtered here and by the API, not by cmdk */}
         <Command shouldFilter={false}>
-        <CommandInput placeholder="Search companies, clients, employees…" value={q} onValueChange={setQ} />
-        <CommandList>
+        <CommandInput className="h-11 text-base" placeholder="Search companies, clients, employees…" value={q} onValueChange={setQ} />
+        <CommandList className="h-[26rem] max-h-none p-1">
           <CommandEmpty>{search ? "No matches." : "Type at least 2 letters to search clients and employees."}</CommandEmpty>
           {cos.length > 0 && (
             <CommandGroup heading="Companies">
