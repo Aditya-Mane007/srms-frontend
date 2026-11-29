@@ -1,11 +1,15 @@
+import { useState, type ReactNode } from "react"
 import { useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { PlusIcon } from "lucide-react"
+import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
-import { api, must } from "@/api/client"
+import { api, must, type Schemas } from "@/api/client"
+import { useCan } from "@/access"
 import { useCompany, useSkillCategories } from "@/data"
-import { DataTable } from "@/components/data-table"
-import { FormDialog } from "@/components/form-dialog"
+import { DataTable, StatusBadge } from "@/components/data-table"
+import { ConfirmDialog, FormDialog } from "@/components/form-dialog"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { DateField, SelectField, TextField } from "@/components/fields"
 import { Page, str } from "@/components/layout"
 
@@ -21,9 +25,182 @@ function CategorySelect({ companyId, value }: { companyId: string; value?: strin
       label="Skill category"
       required
       placeholder="Choose a category"
-      items={cats.map((c) => ({ value: c.id, label: c.name }))}
+      items={cats.filter((c) => c.active || c.id === value).map((c) => ({ value: c.id, label: c.name }))}
       defaultValue={value}
     />
+  )
+}
+
+type Cat = Schemas["SkillCategory"]
+type Wage = Schemas["MinimumWageRow"]
+type Desig = Schemas["DesignationSkill"]
+
+const wageBody = (d: FormData) => ({
+  validFrom: str(d, "validFrom"),
+  validTo: str(d, "validTo"),
+  basic: str(d, "basic"),
+  vda: str(d, "vda"),
+  // total is basic + VDA; the backend checks it
+  total: (Number(str(d, "basic")) + Number(str(d, "vda"))).toFixed(2),
+  overtimePerHour: str(d, "overtimePerHour"),
+})
+
+function WageFields({ w }: { w?: Wage }) {
+  return (
+    <>
+      <DateField name="validFrom" label="Valid from" required defaultValue={w?.validFrom} />
+      <DateField name="validTo" label="Valid to" required defaultValue={w?.validTo} />
+      <TextField name="basic" label="Basic (₹/month)" required inputMode="decimal" pattern="\d+(\.\d+)?" defaultValue={w?.basic} />
+      <TextField name="vda" label="VDA (₹/month)" required inputMode="decimal" pattern="\d+(\.\d+)?" defaultValue={w?.vda} hint="Total = Basic + VDA, worked out for you." />
+      <TextField name="overtimePerHour" label="Overtime (₹/hour)" required inputMode="decimal" pattern="\d+(\.\d+)?" defaultValue={w?.overtimePerHour} />
+    </>
+  )
+}
+
+type Act = "edit" | "toggle" | "delete" | null
+
+/** Row menu: icon-only trigger (tight column), icon + text items; only with companies:update. */
+function RowMenu({ label, set, toggle }: { label: string; set: (a: Act) => void; toggle?: boolean }) {
+  if (!useCan()("companies:update")) return null
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${label}`} />}>
+        <MoreHorizontalIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => set("edit")}><PencilIcon aria-hidden /> Edit</DropdownMenuItem>
+        {toggle !== undefined && (
+          <DropdownMenuItem onClick={() => set("toggle")}><PowerIcon aria-hidden /> {toggle ? "Deactivate" : "Activate"}</DropdownMenuItem>
+        )}
+        <DropdownMenuItem variant="destructive" onClick={() => set("delete")}><Trash2Icon aria-hidden /> Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function DeleteDialog({ open, set, name, what, onDelete }: { open: boolean; set: (a: Act) => void; name: string; what: ReactNode; onDelete: () => Promise<void> }) {
+  return (
+    <ConfirmDialog open={open} onOpenChange={(o) => !o && set(null)} title={`Delete ${name}?`} confirmLabel="Delete" destructive icon={<Trash2Icon />} onConfirm={onDelete}>
+      {what}
+    </ConfirmDialog>
+  )
+}
+
+function CatActions({ c, companyId }: { c: Cat; companyId: string }) {
+  const qc = useQueryClient()
+  const [a, set] = useState<Act>(null)
+  const p = { params: { path: { id: companyId, catId: c.id } } }
+  const done = (msg: string) => (qc.invalidateQueries({ queryKey: ["skill-categories", companyId] }), toast.success(msg))
+  return (
+    <>
+      <RowMenu label={c.name} set={set} toggle={c.active} />
+      <FormDialog
+        open={a === "edit"}
+        onOpenChange={(o) => !o && set(null)}
+        title={`Edit ${c.code}`}
+        description="Update the category's name and order. The code can't change."
+        onSave={async (d) => {
+          await must(api.PATCH("/companies/{id}/skill-categories/{catId}", { ...p, body: { name: str(d, "name"), sortOrder: Number(str(d, "sortOrder") || 0) } }))
+          done("Category saved")
+        }}
+      >
+        <TextField name="name" label="Name" required maxLength={500} defaultValue={c.name} />
+        <TextField name="sortOrder" label="Sort order" type="number" step={1} defaultValue={String(c.sortOrder)} />
+      </FormDialog>
+      <ConfirmDialog
+        open={a === "toggle"}
+        onOpenChange={(o) => !o && set(null)}
+        title={`${c.active ? "Deactivate" : "Activate"} ${c.name}?`}
+        confirmLabel={c.active ? "Deactivate" : "Activate"}
+        destructive={c.active}
+        icon={<PowerIcon />}
+        onConfirm={async () => {
+          await must(api.PATCH("/companies/{id}/skill-categories/{catId}", { ...p, body: { active: !c.active } }))
+          done(`${c.name} ${c.active ? "deactivated" : "activated"}`)
+        }}
+      >
+        {c.active ? "It's hidden from the category pickers. Its wages and designations are kept, and you can activate it again." : "It shows in the category pickers again."}
+      </ConfirmDialog>
+      <DeleteDialog
+        open={a === "delete"}
+        set={set}
+        name={c.name}
+        what="This can't be undone. A category that wages or designations use can't be deleted; deactivate it instead."
+        onDelete={async () => {
+          await must(api.DELETE("/companies/{id}/skill-categories/{catId}", p))
+          done("Category deleted")
+        }}
+      />
+    </>
+  )
+}
+
+function WageActions({ w, companyId }: { w: Wage; companyId: string }) {
+  const qc = useQueryClient()
+  const [a, set] = useState<Act>(null)
+  const p = { params: { path: { id: companyId, wageId: w.id } } }
+  const name = `${w.category.name} wage from ${ddmmyyyy(w.validFrom)}`
+  const done = (msg: string) => (qc.invalidateQueries({ queryKey: ["minimum-wages", companyId] }), toast.success(msg))
+  return (
+    <>
+      <RowMenu label={name} set={set} />
+      <FormDialog
+        open={a === "edit"}
+        onOpenChange={(o) => !o && set(null)}
+        title={`Edit ${w.category.name} wage`}
+        description="Registers generated again for these months use the new figures."
+        onSave={async (d) => {
+          await must(api.PATCH("/companies/{id}/minimum-wages/{wageId}", { ...p, body: wageBody(d) }))
+          done("Rate saved")
+        }}
+      >
+        <WageFields w={w} />
+      </FormDialog>
+      <DeleteDialog
+        open={a === "delete"}
+        set={set}
+        name={name}
+        what="This can't be undone. Registers generated again for these months won't find a minimum wage for this category."
+        onDelete={async () => {
+          await must(api.DELETE("/companies/{id}/minimum-wages/{wageId}", p))
+          done("Rate deleted")
+        }}
+      />
+    </>
+  )
+}
+
+function DesigActions({ d: x, companyId }: { d: Desig; companyId: string }) {
+  const qc = useQueryClient()
+  const [a, set] = useState<Act>(null)
+  const p = { params: { path: { id: companyId, designation: x.designation } } }
+  const done = (msg: string) => (qc.invalidateQueries({ queryKey: ["designations", companyId] }), toast.success(msg))
+  return (
+    <>
+      <RowMenu label={x.designation} set={set} />
+      <FormDialog
+        open={a === "edit"}
+        onOpenChange={(o) => !o && set(null)}
+        title={`Edit ${x.designation}`}
+        description="Change the designation's skill category. To rename it, delete it and add it again."
+        onSave={async (d) => {
+          await must(api.PATCH("/companies/{id}/designations/{designation}", { ...p, body: { skillCategoryId: str(d, "skillCategoryId") } }))
+          done("Designation saved")
+        }}
+      >
+        <CategorySelect companyId={companyId} value={x.skillCategoryId} />
+      </FormDialog>
+      <DeleteDialog
+        open={a === "delete"}
+        set={set}
+        name={x.designation}
+        what="This can't be undone. Paysheet rows with this designation won't match a skill category until it's added again."
+        onDelete={async () => {
+          await must(api.DELETE("/companies/{id}/designations/{designation}", p))
+          done("Designation deleted")
+        }}
+      />
+    </>
   )
 }
 
@@ -83,10 +260,13 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/skill-categories", { params: { path: { id: companyId }, query } })}
           rowKey={(c) => c.id}
           searchLabel="Search categories"
+          status={{ active: "Active", inactive: "Inactive" }}
+          actions={(c) => <CatActions c={c} companyId={companyId} />}
           empty={{ title: "Add a skill category", text: "Skilled, semi-skilled and so on; minimum wages are set per category." }}
           columns={[
             { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
             { key: "name", label: "Name", cell: (c) => c.name },
+            { key: "status", label: "Status", cell: (c) => <StatusBadge active={c.active} /> },
           ]}
         />
       </Section>
@@ -107,16 +287,7 @@ export function Masters({ companyId }: { companyId: string }) {
                 await must(
                   api.POST("/companies/{id}/minimum-wages", {
                     ...path,
-                    body: {
-                      skillCategoryId: str(d, "skillCategoryId"),
-                      validFrom: str(d, "validFrom"),
-                      validTo: str(d, "validTo"),
-                      basic: str(d, "basic"),
-                      vda: str(d, "vda"),
-                      // total is basic + VDA; the backend checks it
-                      total: (Number(str(d, "basic")) + Number(str(d, "vda"))).toFixed(2),
-                      overtimePerHour: str(d, "overtimePerHour"),
-                    },
+                    body: { skillCategoryId: str(d, "skillCategoryId"), ...wageBody(d) },
                   }),
                 )
                 await qc.invalidateQueries({ queryKey: ["minimum-wages", companyId] })
@@ -124,11 +295,7 @@ export function Masters({ companyId }: { companyId: string }) {
               }}
             >
               <CategorySelect companyId={companyId} />
-              <DateField name="validFrom" label="Valid from" required />
-              <DateField name="validTo" label="Valid to" required />
-              <TextField name="basic" label="Basic (₹/month)" required inputMode="decimal" pattern="\d+(\.\d+)?" />
-              <TextField name="vda" label="VDA (₹/month)" required inputMode="decimal" pattern="\d+(\.\d+)?" hint="Total = Basic + VDA, worked out for you." />
-              <TextField name="overtimePerHour" label="Overtime (₹/hour)" required inputMode="decimal" pattern="\d+(\.\d+)?" />
+              <WageFields />
             </FormDialog>
           }
           id="wages"
@@ -136,6 +303,7 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/minimum-wages", { params: { path: { id: companyId }, query } })}
           rowKey={(w) => w.id}
           searchLabel="Search by category"
+          actions={(w) => <WageActions w={w} companyId={companyId} />}
           empty={{ title: "Add a minimum wage", text: "The wage each skill category must be paid from a date onwards." }}
           columns={[
             { key: "category", label: "Category", cell: (w) => w.category.name },
@@ -175,6 +343,7 @@ export function Masters({ companyId }: { companyId: string }) {
           fetch={(query) => api.GET("/companies/{id}/designations", { params: { path: { id: companyId }, query } })}
           rowKey={(d) => d.designation}
           searchLabel="Search designations"
+          actions={(d) => <DesigActions d={d} companyId={companyId} />}
           empty={{ title: "Add a designation", text: "Job titles, each in a skill category." }}
           columns={[
             { key: "designation", label: "Designation", cell: (d) => d.designation },
