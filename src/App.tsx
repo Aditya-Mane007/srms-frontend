@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-qu
 import { toast } from "sonner"
 import { NotFoundPage, RequireCan } from "@/access"
 import { AuthProvider } from "@/auth"
+import { ErrorScreen } from "@/components/error-screen"
 import { AppLayout } from "@/components/layout"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -31,7 +32,7 @@ const queryClient = new QueryClient({
 // a data router, so pages can block navigation (useBlocker) when they have unsaved changes
 const router = createBrowserRouter(
   createRoutesFromElements(
-            <>
+            <Route errorElement={<ErrorScreen full />}>
               {/* paths match the links the backend emails */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -40,6 +41,8 @@ const router = createBrowserRouter(
               {/* outside AppLayout: full-screen, no nav; also where routes without access land */}
               <Route path="*" element={<NotFoundPage />} />
               <Route element={<AppLayout />}>
+                {/* page errors show inside the layout, so the sidebar stays */}
+                <Route errorElement={<ErrorScreen />}>
                 <Route index element={<DashboardPage />} />
                 <Route path="companies" element={<RequireCan any={["companies:read"]}><CompaniesPage /></RequireCan>} />
                 <Route path="companies/:companyId" element={<RequireCan any={["companies:read"]}><CompanyPage /></RequireCan>} />
@@ -50,8 +53,9 @@ const router = createBrowserRouter(
                 <Route path="registers/:registerId/edit" element={<RegisterEditorPage />} />
                 <Route path="users" element={<RequireCan any={["users:manage", "companies:assign"]}><UsersPage /></RequireCan>} />
                 <Route path="roles" element={<RequireCan any={["roles:manage", "users:manage"]}><RolesPage /></RequireCan>} />
+                </Route>
               </Route>
-            </>
+            </Route>
   ),
 )
 
