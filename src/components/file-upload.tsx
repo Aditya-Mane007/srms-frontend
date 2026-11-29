@@ -34,7 +34,7 @@ export function FileUpload({
   )
   if (size === "input")
     return (
-      <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm focus-within:ring-3 focus-within:ring-ring/50">
+      <label className="relative flex w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm focus-within:ring-3 focus-within:ring-ring/50">
         <UploadIcon className="size-4" aria-hidden />
         {label}
         {input}
@@ -42,7 +42,7 @@ export function FileUpload({
     )
   return (
     <label
-      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center text-sm transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-muted/50 ${over ? "border-primary bg-primary/5" : ""}`}
+      className={`relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center text-sm transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-muted/50 ${over ? "border-primary bg-primary/5" : ""}`}
       onDragOver={(e) => (e.preventDefault(), setOver(true))}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {
