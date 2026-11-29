@@ -1,4 +1,3 @@
-import { Loader2Icon } from "lucide-react"
 import { profileGrid } from "@/components/profile"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -73,8 +72,7 @@ export function Splash() {
   return (
     <div role="status" className="flex h-svh flex-col items-center justify-center gap-4">
       <div aria-hidden className="flex size-14 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">SRMS</div>
-      <Loader2Icon aria-hidden className="size-5 animate-spin text-muted-foreground" />
-      <span className="sr-only">Checking your session…</span>
+      <p className="animate-pulse text-sm text-muted-foreground">Getting your workspace ready…</p>
     </div>
   )
 }
