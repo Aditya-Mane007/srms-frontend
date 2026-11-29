@@ -5,6 +5,7 @@ import { api, must, refresh, setAccessToken, setOnAccessChanged, setOnSignedOut,
 type Auth =
   | { status: "loading" }
   | { status: "out" }
+  | { status: "offline" }
   | { status: "in"; me: Schemas["Me"] }
 
 // "this browser was signed in" (no token, just a flag): decides splash vs. login form before the session check answers
@@ -24,6 +25,7 @@ const Ctx = createContext<{
   auth: Auth
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  restore: () => void
 } | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -47,9 +49,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOnSignedOut(signOut)
     // PERMISSIONS_STALE is a 401: the shared refresh runs, then this refetches permissions
     setOnAccessChanged(() => void qc.invalidateQueries({ queryKey: ["me", "permissions"] }))
-    // restore the session from the httpOnly refresh cookie
-    refresh().then((ok) => (ok ? loadMe().catch(signOut) : signOut()))
-  }, [loadMe, signOut, qc])
+  }, [qc, signOut])
+
+  // restore the session from the httpOnly refresh cookie; unreachable API keeps it and waits
+  const restore = useCallback(() => {
+    refresh().then((ok) => (ok ? loadMe().catch(signOut) : ok === null ? setAuth({ status: "offline" }) : signOut()))
+  }, [loadMe, signOut])
+  useEffect(restore, [restore])
+  useEffect(() => {
+    if (auth.status !== "offline") return
+    window.addEventListener("online", restore)
+    return () => window.removeEventListener("online", restore)
+  }, [auth.status, restore])
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -65,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut()
   }, [signOut])
 
-  return <Ctx.Provider value={{ auth, login, logout }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ auth, login, logout, restore }}>{children}</Ctx.Provider>
 }
 
 export function useAuth() {

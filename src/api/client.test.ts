@@ -31,3 +31,14 @@ it("locationCode matches the backend rule", () => {
   expect(locationCode("  EGL Blue Bay ")).toBe("EGL-BLUE-BAY")
   expect(locationCode("Platina/2")).toBe("PLATINA-2")
 })
+
+describe("refresh", () => {
+  it("tells offline (null) apart from a finished session (false)", async () => {
+    const { refresh } = await import("@/api/client")
+    const f = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    expect(await refresh()).toBeNull()
+    f.mockResolvedValueOnce(new Response(null, { status: 401 }))
+    expect(await refresh()).toBe(false)
+    f.mockRestore()
+  })
+})

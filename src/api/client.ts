@@ -11,16 +11,17 @@ export const setAccessToken = (t: string | null) => {
   accessToken = t
 }
 
-let refreshing: Promise<boolean> | null = null
+let refreshing: Promise<boolean | null> | null = null
 /** One shared refresh: concurrent 401s wait on the same call. */
-export function refresh(): Promise<boolean> {
+/** true: new token; false: the session is over; null: the API could not be reached (offline). */
+export function refresh(): Promise<boolean | null> {
   refreshing ??= fetch(`${BASE}/auth/refresh`, { method: "POST", credentials: "include" })
     .then(async (r) => {
       setAccessToken(r.ok ? ((await r.json()) as Schemas["AccessToken"]).accessToken : null)
       if (r.ok) onAccessChanged()
       return r.ok
     })
-    .catch(() => false)
+    .catch(() => null)
     .finally(() => {
       refreshing = null
     })
@@ -47,8 +48,9 @@ async function authFetch(input: Request): Promise<Response> {
   const res = await send(input)
   if (res.status === 403) onAccessChanged()
   if (res.status !== 401 || new URL(input.url).pathname.includes("/auth/")) return res
-  if (await refresh()) return send(retry)
-  onSignedOut()
+  const ok = await refresh()
+  if (ok) return send(retry)
+  if (ok === false) onSignedOut()
   return res
 }
 

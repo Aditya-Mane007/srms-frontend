@@ -16,6 +16,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
+import { NetworkBanner, OfflineScreen } from "@/components/network"
 import { PageSkeleton, Splash } from "@/components/skeletons"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 
@@ -39,9 +40,10 @@ function ThemeToggle() {
 
 /** Signed-in shell (sidebar-07). Sends signed-out users to Login, remembering the page. */
 export function AppLayout() {
-  const { auth } = useAuth()
+  const { auth, restore } = useAuth()
   const location = useLocation()
   const perms = usePermissions()
+  if (auth.status === "offline") return <OfflineScreen onRetry={restore} />
   if (auth.status === "loading" || (auth.status === "in" && perms.isPending)) return <Splash />
   if (auth.status === "out") return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return (
@@ -87,6 +89,7 @@ export function Page({ crumbs, actions, children, bare, description }: { crumbs:
           <ThemeToggle />
         </div>
       </header>
+      <NetworkBanner />
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto p-4">
         {!bare && (
           <div className="flex flex-wrap items-center justify-between gap-2">
