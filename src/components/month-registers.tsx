@@ -75,7 +75,10 @@ const monthLabel = (m: string) => format(parse(m, "yyyy-MM", new Date()), "MMMM 
 /** Company page History tab: every Generate, newest first, each downloadable again. */
 export function GenerationHistory({ companyId }: { companyId: string }) {
   const [busy, setBusy] = useState<string | null>(null)
-  const [month, setMonth] = useState("all")
+  // in the address (history_month) so a reload keeps the filter
+  const [sp, setSp] = useSearchParams()
+  const month = sp.get("history_month") ?? "all"
+  const setMonth = (m: string) => setSp((p) => (m === "all" ? p.delete("history_month") : p.set("history_month", m), p), { replace: true })
   // shortcut: loads the whole unpaged list and filters here; ask the backend for paging once a company has hundreds of runs
   const { data: all } = useQuery({
     queryKey: ["generations", companyId],
