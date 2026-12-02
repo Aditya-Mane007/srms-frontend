@@ -169,7 +169,15 @@ export function DataTable<T>({
           {status && (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}>
-                Status: {statusText} <ChevronDownIcon />
+                {/* every label stacked in one cell: the button keeps the width of the longest, so it never jumps */}
+                <span className="grid text-left">
+                  {["All", status.active, status.inactive].map((l) => (
+                    <span key={l} className={`col-start-1 row-start-1 ${l === statusText ? "" : "invisible"}`} aria-hidden={l !== statusText}>
+                      Status: {l}
+                    </span>
+                  ))}
+                </span>
+                <ChevronDownIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {([null, "active", "inactive"] as const).map((v) => (
@@ -199,7 +207,8 @@ export function DataTable<T>({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>}
-          {refresh(status ? "" : "max-md:hidden")}
+          {/* phones: Refresh goes to the far right of the dropdown row */}
+          {refresh(status ? "max-md:order-last max-md:ml-auto" : "max-md:hidden")}
           {toolbar}
         </div>
       </div>
