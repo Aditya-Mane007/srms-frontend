@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { PowerIcon, PowerOffIcon, Undo2Icon } from "lucide-react"
+import { PowerIcon, Undo2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 
@@ -56,7 +56,7 @@ function UndoToast({ text, off, onUndo }: { text: string; off: boolean; onUndo: 
     <div className="w-full overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg">
       <div className="flex items-center gap-3 px-4 py-3 text-sm">
         {off ? (
-          <PowerOffIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+          <PowerIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         ) : (
           <PowerIcon aria-hidden className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
         )}

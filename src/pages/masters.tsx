@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
 import { useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Trash2Icon } from "lucide-react"
+import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { useCan } from "@/access"
@@ -71,7 +71,7 @@ function RowMenu({ label, set, toggle }: { label: string; set: (a: Act) => void;
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => set("edit")}><PencilIcon aria-hidden /> Edit</DropdownMenuItem>
         {toggle !== undefined && (
-          <DropdownMenuItem onClick={() => set("toggle")}>{toggle ? <PowerOffIcon aria-hidden /> : <PowerIcon aria-hidden />} {toggle ? "Deactivate" : "Activate"}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => set("toggle")}>{toggle ? <PowerIcon aria-hidden /> : <PowerIcon aria-hidden />} {toggle ? "Deactivate" : "Activate"}</DropdownMenuItem>
         )}
         <DropdownMenuItem variant="destructive" onClick={() => set("delete")}><Trash2Icon aria-hidden /> Delete</DropdownMenuItem>
       </DropdownMenuContent>

@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CalendarIcon, CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Trash2Icon, UserMinusIcon, UserPlusIcon } from "lucide-react"
+import { CalendarIcon, CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon, UserMinusIcon, UserPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { usePermissions } from "@/access"
@@ -340,7 +340,7 @@ function RegisterActions({ r, stateCode }: { r: Schemas["Register"]; stateCode?:
       {!r.common && (
         <>
           <Button variant="outline" onClick={() => setDlg("toggle")}>
-            {r.active ? <PowerOffIcon /> : <PowerIcon />} {r.active ? "Deactivate" : "Activate"}
+            {r.active ? <PowerIcon /> : <PowerIcon />} {r.active ? "Deactivate" : "Activate"}
           </Button>
           <Button variant="outline" onClick={() => setDlg("delete")}>
             <Trash2Icon /> Delete

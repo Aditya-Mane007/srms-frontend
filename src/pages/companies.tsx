@@ -4,7 +4,7 @@ import { useCan } from "@/access"
 import { useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { Building2Icon, EyeIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Settings2Icon, UploadIcon, UsersIcon, BriefcaseIcon, IdCardIcon, MapPinIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react"
+import { Building2Icon, EyeIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Settings2Icon, UploadIcon, UsersIcon, BriefcaseIcon, IdCardIcon, MapPinIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { useClient, useCompany, useSelection } from "@/data"
@@ -161,7 +161,7 @@ function CompanyActions({ c }: { c: Schemas["Company"] }) {
                 <PencilIcon aria-hidden /> Edit details
               </DropdownMenuItem>
               <DropdownMenuItem variant={c.active ? "destructive" : "default"} onClick={() => setDialog("toggle")}>
-                {c.active ? <PowerOffIcon aria-hidden /> : <PowerIcon aria-hidden />} {c.active ? "Deactivate" : "Activate"}
+                {c.active ? <PowerIcon aria-hidden /> : <PowerIcon aria-hidden />} {c.active ? "Deactivate" : "Activate"}
               </DropdownMenuItem>
             </>
           )}
@@ -204,7 +204,7 @@ export function CompanyPage() {
               </Button>
             )}
             {can("companies:update") && <Button className={company.active ? "bg-destructive text-white shadow-sm hover:bg-destructive/90" : "shadow-sm"} onClick={() => setDialog("toggle")}>
-              {company.active ? <PowerOffIcon /> : <PowerIcon />} {company.active ? "Deactivate" : "Activate"}
+              {company.active ? <PowerIcon /> : <PowerIcon />} {company.active ? "Deactivate" : "Activate"}
             </Button>}
           </>
         }
@@ -376,7 +376,7 @@ export function ClientPage() {
               </Button>
             )}
             {can("clients:write") && <Button className={client.active ? "bg-destructive text-white shadow-sm hover:bg-destructive/90" : "shadow-sm"} onClick={() => setDialog("toggle")}>
-              {client.active ? <PowerOffIcon /> : <PowerIcon />} {client.active ? "Deactivate" : "Activate"}
+              {client.active ? <PowerIcon /> : <PowerIcon />} {client.active ? "Deactivate" : "Activate"}
             </Button>}
           </>
         }
