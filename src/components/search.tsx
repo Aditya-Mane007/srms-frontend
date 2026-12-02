@@ -69,7 +69,7 @@ export function Search() {
 
   return (
     <>
-      <Button variant="outline" size="sm" className="justify-start text-muted-foreground sm:w-64" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" className="justify-start text-muted-foreground w-36 sm:w-64" onClick={() => setOpen(true)}>
         <SearchIcon /> Search <kbd className="ml-auto hidden rounded border px-1 text-[10px] sm:inline">Ctrl K</kbd>
       </Button>
       <CommandDialog className="top-[15%] sm:max-w-2xl" open={open} onOpenChange={setOpen} title="Search" description="Find a company, client, employee or page">
