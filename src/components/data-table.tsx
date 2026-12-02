@@ -87,7 +87,7 @@ export function DataTable<T>({
   const k = (n: string) => `${id}_${n}`
   const q = sp.get(k("q")) ?? ""
   const st = sp.get(k("status")) as ListParams["status"] | null
-  const size = SIZES.includes(Number(sp.get(k("size")))) ? Number(sp.get(k("size"))) : SIZES[0]
+  const size = SIZES.includes(Number(sp.get(k("size")))) ? Number(sp.get(k("size"))) : 100
   const pageNo = Math.max(1, Number(sp.get(k("page"))) || 1)
 
   /** Writes URL keys (empty = removed); any change other than the page goes back to page 1. */
@@ -240,7 +240,7 @@ export function DataTable<T>({
         </Table>
       </div>
 
-      {meta && !compact && <Pager meta={meta} size={size} onPage={(p) => set({ page: p })} onSize={(s) => set({ size: s === SIZES[0] ? null : s })} />}
+      {meta && !compact && <Pager meta={meta} size={size} onPage={(p) => set({ page: p })} onSize={(s) => set({ size: s === 100 ? null : s })} />}
     </div>
   )
 }
