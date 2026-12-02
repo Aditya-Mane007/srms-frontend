@@ -143,7 +143,7 @@ export function DataTable<T>({
       <RefreshCwIcon className={isFetching ? "animate-spin" : ""} />
     </Button>
   )
-  // phones without a status dropdown: Refresh sits beside the search box instead of on its own row
+  // phones: Refresh always sits beside the search box, so the dropdown row never overflows onto a third line
   const search = (
     <div className={`flex items-center gap-2 ${compact ? "w-full md:w-56" : "w-full md:max-w-xs"}`}>
     <div className="relative flex-1">
@@ -157,7 +157,7 @@ export function DataTable<T>({
         onChange={(e) => set({ q: e.target.value })}
       />
     </div>
-    {!status && refresh("md:hidden")}
+    {refresh("md:hidden")}
     </div>
   )
   return (
@@ -208,8 +208,8 @@ export function DataTable<T>({
             </DropdownMenuContent>
           </DropdownMenu>}
           {toolbar}
-          {/* always the last button; on phones pushed to the far right of its row */}
-          {refresh(status ? "max-md:ml-auto" : "max-md:hidden")}
+          {/* always the last button; on phones it moves beside the search box */}
+          {refresh("max-md:hidden")}
         </div>
       </div>
 
