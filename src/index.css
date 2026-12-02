@@ -5,6 +5,8 @@
 @import "@fontsource-variable/hubot-sans";
 
 @custom-variant dark (&:is(.dark *));
+/* fill-height tables only when the screen is tall enough; short screens (phone sideways) scroll the whole page */
+@custom-variant tall (@media (min-height: 500px));
 
 /* Theme from shadcndesign.com theme generator (owner, 2026-11-15) */
 @theme inline {

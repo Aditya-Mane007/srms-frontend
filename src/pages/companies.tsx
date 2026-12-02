@@ -249,7 +249,7 @@ export function CompanyPage() {
             )}
           </TabsList>
           {can("employees:read") && (
-            <TabsContent value="employees" className="flex h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
+            <TabsContent value="employees" className="flex tall:h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
               <DataTable
                 id="employees"
                 height="fill"
@@ -263,7 +263,7 @@ export function CompanyPage() {
             </TabsContent>
           )}
           {/* fixed-height box; the table fills it and scrolls its rows */}
-          <TabsContent value="clients" className="flex h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
+          <TabsContent value="clients" className="flex tall:h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
             <DataTable
               toolbar={
                 <FormDialog
@@ -420,7 +420,7 @@ export function ClientPage() {
               <MapPinIcon aria-hidden /> Sites
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="employees" className="flex h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
+          <TabsContent value="employees" className="flex tall:h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
             <DataTable
               id="employees"
               height="fill"
@@ -432,7 +432,7 @@ export function ClientPage() {
               columns={employeeColumns}
             />
           </TabsContent>
-          <TabsContent value="sites" className="flex h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
+          <TabsContent value="sites" className="flex tall:h-[70svh] flex-col rounded-xl border bg-card p-4 lg:h-auto lg:min-h-0 lg:flex-1">
             <DataTable
               toolbar={
                 <FormDialog

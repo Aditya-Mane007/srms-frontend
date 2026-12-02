@@ -210,7 +210,7 @@ export function DataTable<T>({
     </div>
   )
   return (
-    <div className={`flex flex-col gap-3 ${height === "fill" ? "min-h-0 flex-1" : ""}`}>
+    <div className={`flex flex-col gap-3 ${height === "fill" ? "tall:min-h-0 tall:flex-1" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {compact ? <div className="flex items-center gap-2">{title}</div> : search}
         <div ref={rowRef} className={`relative flex w-full items-center gap-2 md:w-auto ${compact ? "max-md:flex-wrap" : "flex-wrap"}`}>
@@ -275,7 +275,7 @@ export function DataTable<T>({
       </div>
 
 
-      <div className={`rounded-lg border max-md:hidden ${height === "fill" ? "min-h-0 flex-1 overflow-hidden [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-auto" : "overflow-hidden"}`}>
+      <div className={`rounded-lg border max-md:hidden ${height === "fill" ? "overflow-hidden tall:min-h-0 tall:flex-1 tall:[&>[data-slot=table-container]]:h-full tall:[&>[data-slot=table-container]]:overflow-auto" : "overflow-hidden"}`}>
         <Table>
           {/* sticky inside the scrolling table container; opaque so rows don't show through, inset line because collapsed borders don't stick */}
           <TableHeader className="sticky top-0 z-10 bg-muted [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
@@ -322,7 +322,7 @@ export function DataTable<T>({
         </Table>
       </div>
 
-      <div className={`flex flex-col gap-2 md:hidden ${height === "fill" ? "min-h-0 flex-1 overflow-y-auto" : ""}`} aria-busy={isFetching}>
+      <div className={`flex flex-col gap-2 md:hidden ${height === "fill" ? "tall:min-h-0 tall:flex-1 tall:overflow-y-auto" : ""}`} aria-busy={isFetching}>
         {!rows ? (
           <SkeletonRows cols={1} />
         ) : rows.length ? (
