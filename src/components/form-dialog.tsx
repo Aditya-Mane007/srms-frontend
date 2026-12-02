@@ -64,7 +64,7 @@ export function FormDialog({
           <FieldGroup className="-mx-4 min-h-0 w-auto my-2 overflow-y-auto px-4 py-1">
             {children}
           </FieldGroup>
-          <DialogFooter className="h-16 shrink-0 justify-center bg-transparent sm:items-center">
+          <DialogFooter className="h-16 shrink-0 items-center bg-transparent">
             <DialogClose render={<Button type="button" variant="outline" />}>
               <XIcon /> Cancel
             </DialogClose>
