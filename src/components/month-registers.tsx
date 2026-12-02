@@ -303,11 +303,6 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
                   <span className="flex items-center gap-1 text-sm text-muted-foreground"><CircleDashedIcon className="size-4" aria-hidden /> Missing</span>
                 )}
               </div>
-              {u && (
-                <p className="text-sm text-muted-foreground">
-                  <span className="break-all text-foreground">{u.fileName}</span> · {u.rows} rows · <Ago iso={u.uploadedAt} />
-                </p>
-              )}
               {can("monthly:upload") &&
                 (busy === slot ? (
                   <UploadProgress {...sent} />
@@ -319,6 +314,11 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
                     onFile={(f) => upload(slot, f)}
                   />
                 ))}
+              {u && (
+                <p className="text-sm text-muted-foreground">
+                  <span className="break-all text-foreground">{u.fileName}</span> · {u.rows} rows · <Ago iso={u.uploadedAt} />
+                </p>
+              )}
               <ErrorText error={problems[slot]} />
               {issues(slot) && (
                 <div className="flex flex-col gap-2">
