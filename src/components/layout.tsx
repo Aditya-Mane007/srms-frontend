@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { NetworkBanner, OfflineScreen } from "@/components/network"
-import { PageSkeleton, Splash } from "@/components/skeletons"
+import { DelayedPageSkeleton, PageLoadGate, Splash } from "@/components/skeletons"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 
 function ThemeToggle() {
@@ -57,7 +57,7 @@ export function AppLayout() {
         <AppSidebar />
         {/* min-w-0 + overflow-hidden: wide content scrolls inside the page body, never the whole screen */}
         <SidebarInset id="main" tabIndex={-1} className="h-svh min-w-0 overflow-hidden outline-none">
-          <Suspense fallback={<div className="p-4"><PageSkeleton /></div>}>
+          <Suspense fallback={<div className="p-4"><DelayedPageSkeleton /></div>}>
             <Outlet />
           </Suspense>
         </SidebarInset>
@@ -101,16 +101,20 @@ export function Page({ crumbs, actions, children, bare, description }: { crumbs:
       </header>
       <NetworkBanner />
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto p-4">
-        {!bare && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-2xl font-semibold">{title}</h1>
-              {description && <p className="text-muted-foreground">{description}</p>}
+        {bare ? (
+          children
+        ) : (
+          <PageLoadGate>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 className="text-2xl font-semibold">{title}</h1>
+                {description && <p className="text-muted-foreground">{description}</p>}
+              </div>
+              {actions}
             </div>
-            {actions}
-          </div>
+            {children}
+          </PageLoadGate>
         )}
-        {children}
       </div>
     </>
   )

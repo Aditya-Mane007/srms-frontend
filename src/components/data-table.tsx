@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { SkeletonRows } from "@/components/skeletons"
+import { SkeletonRows, useReportLoading } from "@/components/skeletons"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 /** Active / inactive pill; the word carries the meaning, not the colour. */
@@ -123,6 +123,7 @@ export function DataTable<T>({
     placeholderData: keepPreviousData,
   })
   const rows = data?.data
+  useReportLoading(!rows)
   const meta = data?.meta
 
   const [hidden, setHidden] = useState(() => readHidden(id))
