@@ -83,7 +83,7 @@ function CompanySwitcher() {
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-56" align="start" side={isMobile ? "bottom" : "right"} sideOffset={4}>
-            <DropdownMenuGroup>
+            <DropdownMenuGroup className="flex flex-col gap-1">
               <DropdownMenuLabel className="text-xs text-muted-foreground">Company</DropdownMenuLabel>
               {me?.companiesAll && (
                 <DropdownMenuItem {...item(ALL)}>
