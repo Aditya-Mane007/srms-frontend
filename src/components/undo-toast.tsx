@@ -45,15 +45,14 @@ export async function toggleWithUndo({
         }}
       />
     ),
-    // the shared toast class adds right padding for the X; without it this card lines up with the other toasts
-    { duration: UNDO_MS, className: "!p-0" },
+    { duration: UNDO_MS },
   )
   return id
 }
 
 function UndoToast({ text, off, onUndo }: { text: string; off: boolean; onUndo: () => void }) {
   return (
-    <div className="w-full overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg">
+    <div className="w-(--width) max-w-full overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg">
       <div className="flex items-center gap-3 px-4 py-3 text-sm">
         {off ? (
           <PowerIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
