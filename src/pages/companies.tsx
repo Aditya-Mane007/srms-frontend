@@ -4,14 +4,15 @@ import { useCan } from "@/access"
 import { useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { Building2Icon, EyeIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Settings2Icon, UploadIcon, UsersIcon, BriefcaseIcon, IdCardIcon, MapPinIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react"
+import { Building2Icon, EyeIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Settings2Icon, UploadIcon, UsersIcon, BriefcaseIcon, IdCardIcon, MapPinIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { useClient, useCompany, useSelection } from "@/data"
 import { EmployeeSeedDialog } from "@/components/employee-seed"
 import { GenerationHistory, MonthRegisters } from "@/components/month-registers"
 import { type Column, DataTable, StatusBadge } from "@/components/data-table"
-import { ConfirmDialog, FormDialog } from "@/components/form-dialog"
+import { FormDialog } from "@/components/form-dialog"
+import { UndoToggle } from "@/components/undo-toast"
 import { PlaceFields, SiteDetailFields, TextField } from "@/components/fields"
 import { InfoPanel, ProfileHeader, profileGrid } from "@/components/profile"
 import { optStr, Page, str } from "@/components/layout"
@@ -125,23 +126,14 @@ function CompanyDialogs({ c, dialog, setDialog }: { c: Schemas["Company"]; dialo
       >
         <CompanyFields c={c} />
       </FormDialog>
-      <ConfirmDialog
-        open={dialog === "toggle"}
-        onOpenChange={close}
-        title={`${c.active ? "Deactivate" : "Activate"} ${c.name}?`}
-        confirmLabel={c.active ? "Deactivate" : "Activate"}
-        destructive={c.active}
-        icon={<PowerIcon />}
-        onConfirm={async () => {
-          await must(api.PATCH("/companies/{id}", { params: { path: { id: c.id } }, body: { active: !c.active } }))
-          await qc.invalidateQueries({ queryKey: ["companies"] })
-          toast.success(`${c.name} ${c.active ? "deactivated" : "activated"}`)
-        }}
-      >
-        {c.active
-          ? "It moves to the Inactive list. Its clients, sites and history are kept, and you can activate it again."
-          : "It moves back to the Active list."}
-      </ConfirmDialog>
+      <UndoToggle
+        run={dialog === "toggle"}
+        clear={() => setDialog(null)}
+        name={c.name}
+        active={c.active}
+        patch={(active) => must(api.PATCH("/companies/{id}", { params: { path: { id: c.id } }, body: { active } }))}
+        refresh={() => qc.invalidateQueries({ queryKey: ["companies"] })}
+      />
       <EmployeeSeedDialog companyId={c.id} open={dialog === "seed"} onOpenChange={close} onSaved={() => Promise.all([qc.invalidateQueries({ queryKey: ["sites"] }), qc.invalidateQueries({ queryKey: ["employees", c.id] })])} />
     </>
   )
@@ -169,7 +161,7 @@ function CompanyActions({ c }: { c: Schemas["Company"] }) {
                 <PencilIcon aria-hidden /> Edit details
               </DropdownMenuItem>
               <DropdownMenuItem variant={c.active ? "destructive" : "default"} onClick={() => setDialog("toggle")}>
-                <PowerIcon aria-hidden /> {c.active ? "Deactivate" : "Activate"}
+                {c.active ? <PowerOffIcon aria-hidden /> : <PowerIcon aria-hidden />} {c.active ? "Deactivate" : "Activate"}
               </DropdownMenuItem>
             </>
           )}
@@ -212,7 +204,7 @@ export function CompanyPage() {
               </Button>
             )}
             {can("companies:update") && <Button className={company.active ? "bg-destructive text-white shadow-sm hover:bg-destructive/90" : "shadow-sm"} onClick={() => setDialog("toggle")}>
-              <PowerIcon /> {company.active ? "Deactivate" : "Activate"}
+              {company.active ? <PowerOffIcon /> : <PowerIcon />} {company.active ? "Deactivate" : "Activate"}
             </Button>}
           </>
         }
@@ -384,7 +376,7 @@ export function ClientPage() {
               </Button>
             )}
             {can("clients:write") && <Button className={client.active ? "bg-destructive text-white shadow-sm hover:bg-destructive/90" : "shadow-sm"} onClick={() => setDialog("toggle")}>
-              <PowerIcon /> {client.active ? "Deactivate" : "Activate"}
+              {client.active ? <PowerOffIcon /> : <PowerIcon />} {client.active ? "Deactivate" : "Activate"}
             </Button>}
           </>
         }
@@ -403,21 +395,14 @@ export function ClientPage() {
         <TextField name="name" label="Name" required defaultValue={client.name} maxLength={500} />
         <TextField name="address" label="Address" multiline defaultValue={client.address ?? ""} />
       </FormDialog>
-      <ConfirmDialog
-        open={dialog === "toggle"}
-        onOpenChange={close}
-        title={`${client.active ? "Deactivate" : "Activate"} ${client.name}?`}
-        confirmLabel={client.active ? "Deactivate" : "Activate"}
-        destructive={client.active}
-        icon={<PowerIcon />}
-        onConfirm={async () => {
-          await must(api.PATCH("/clients/{id}", { params: { path: { id: client.id } }, body: { active: !client.active } }))
-          await refresh()
-          toast.success(`${client.name} ${client.active ? "deactivated" : "activated"}`)
-        }}
-      >
-        {client.active ? "It moves to the Inactive list. Its sites and history are kept, and you can activate it again." : "It moves back to the Active list."}
-      </ConfirmDialog>
+      <UndoToggle
+        run={dialog === "toggle"}
+        clear={() => setDialog(null)}
+        name={client.name}
+        active={client.active}
+        patch={(active) => must(api.PATCH("/clients/{id}", { params: { path: { id: client.id } }, body: { active } }))}
+        refresh={refresh}
+      />
 
       <div className={profileGrid}>
         <InfoPanel items={[["Address", client.address]]} />

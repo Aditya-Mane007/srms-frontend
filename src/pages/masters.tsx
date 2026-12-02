@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react"
 import { useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
+import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { useCan } from "@/access"
 import { useCompany, useSkillCategories } from "@/data"
 import { DataTable, StatusBadge } from "@/components/data-table"
 import { ConfirmDialog, FormDialog } from "@/components/form-dialog"
+import { UndoToggle } from "@/components/undo-toast"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { DateField, SelectField, TextField } from "@/components/fields"
@@ -70,7 +71,7 @@ function RowMenu({ label, set, toggle }: { label: string; set: (a: Act) => void;
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => set("edit")}><PencilIcon aria-hidden /> Edit</DropdownMenuItem>
         {toggle !== undefined && (
-          <DropdownMenuItem onClick={() => set("toggle")}><PowerIcon aria-hidden /> {toggle ? "Deactivate" : "Activate"}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => set("toggle")}>{toggle ? <PowerOffIcon aria-hidden /> : <PowerIcon aria-hidden />} {toggle ? "Deactivate" : "Activate"}</DropdownMenuItem>
         )}
         <DropdownMenuItem variant="destructive" onClick={() => set("delete")}><Trash2Icon aria-hidden /> Delete</DropdownMenuItem>
       </DropdownMenuContent>
@@ -107,20 +108,14 @@ function CatActions({ c, companyId }: { c: Cat; companyId: string }) {
         <TextField name="name" label="Name" required maxLength={500} defaultValue={c.name} />
         <TextField name="sortOrder" label="Sort order" type="number" step={1} defaultValue={String(c.sortOrder)} />
       </FormDialog>
-      <ConfirmDialog
-        open={a === "toggle"}
-        onOpenChange={(o) => !o && set(null)}
-        title={`${c.active ? "Deactivate" : "Activate"} ${c.name}?`}
-        confirmLabel={c.active ? "Deactivate" : "Activate"}
-        destructive={c.active}
-        icon={<PowerIcon />}
-        onConfirm={async () => {
-          await must(api.PATCH("/companies/{id}/skill-categories/{catId}", { ...p, body: { active: !c.active } }))
-          done(`${c.name} ${c.active ? "deactivated" : "activated"}`)
-        }}
-      >
-        {c.active ? "It's hidden from the category pickers. Its wages and designations are kept, and you can activate it again." : "It shows in the category pickers again."}
-      </ConfirmDialog>
+      <UndoToggle
+        run={a === "toggle"}
+        clear={() => set(null)}
+        name={c.name}
+        active={c.active}
+        patch={(active) => must(api.PATCH("/companies/{id}/skill-categories/{catId}", { ...p, body: { active } }))}
+        refresh={() => qc.invalidateQueries({ queryKey: ["skill-categories", companyId] })}
+      />
       <DeleteDialog
         open={a === "delete"}
         set={set}

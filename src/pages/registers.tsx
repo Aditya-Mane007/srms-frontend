@@ -1,12 +1,13 @@
 import { Fragment, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CalendarIcon, CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon, UserMinusIcon, UserPlusIcon } from "lucide-react"
+import { CalendarIcon, CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, Trash2Icon, UserMinusIcon, UserPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { usePermissions } from "@/access"
 import { useStates } from "@/data"
 import { ConfirmDialog, FormDialog } from "@/components/form-dialog"
+import { UndoToggle } from "@/components/undo-toast"
 import { TextField } from "@/components/fields"
 import { str } from "@/components/layout"
 import { blankDefinition } from "@/pages/register-editor"
@@ -339,7 +340,7 @@ function RegisterActions({ r, stateCode }: { r: Schemas["Register"]; stateCode?:
       {!r.common && (
         <>
           <Button variant="outline" onClick={() => setDlg("toggle")}>
-            <PowerIcon /> {r.active ? "Deactivate" : "Activate"}
+            {r.active ? <PowerOffIcon /> : <PowerIcon />} {r.active ? "Deactivate" : "Activate"}
           </Button>
           <Button variant="outline" onClick={() => setDlg("delete")}>
             <Trash2Icon /> Delete
@@ -362,21 +363,14 @@ function RegisterActions({ r, stateCode }: { r: Schemas["Register"]; stateCode?:
         <TextField name="code" label="Code" required pattern="[A-Z0-9_]{2,30}" defaultValue={`${r.code}_COPY`.slice(0, 30)} hint={CODE_HINT} />
         <TextField name="name" label="Name" required maxLength={200} defaultValue={r.name} />
       </FormDialog>
-      <ConfirmDialog
-        open={dlg === "toggle"}
-        onOpenChange={close}
-        title={`${r.active ? "Deactivate" : "Activate"} ${r.name}?`}
-        confirmLabel={r.active ? "Deactivate" : "Activate"}
-        destructive={r.active}
-        icon={<PowerIcon />}
-        onConfirm={async () => {
-          await must(api.PATCH("/registers/{id}", { params: { path: { id: r.id } }, body: { active: !r.active } }))
-          await done()
-          toast.success(`${r.name} ${r.active ? "deactivated" : "activated"}`)
-        }}
-      >
-        {r.active ? "It moves to the Inactive list and you can activate it again." : "It goes back to the Active list."}
-      </ConfirmDialog>
+      <UndoToggle
+        run={dlg === "toggle"}
+        clear={() => setDlg(null)}
+        name={r.name}
+        active={r.active}
+        patch={(active) => must(api.PATCH("/registers/{id}", { params: { path: { id: r.id } }, body: { active } }))}
+        refresh={done}
+      />
       <ConfirmDialog
         open={dlg === "delete"}
         onOpenChange={close}
