@@ -409,7 +409,7 @@ function When({ p }: { p: Schemas["RegisterSummary"]["population"] }) {
         {p === "joiners" ? "Only for new joiners" : "Only for employees who left"}
       </span>
     )
-  const who = { all: " · all employees", women: " · women employees", month: "" }[p]
+  const who = { all: " · all employees", women: " · women employees", month: "" }[p] ?? ""
   return (
     <span className="inline-flex items-center gap-1 text-muted-foreground [&_svg]:size-3.5">
       <CalendarIcon aria-hidden /> Every month{who}
