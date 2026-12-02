@@ -138,8 +138,15 @@ export function DataTable<T>({
   const cardBadge = columns.find((c) => c.key === "status")
   const statusText = st ? status?.[st] : "All"
 
+  const refresh = (cls = "") => (
+    <Button variant="outline" size="icon" aria-label="Refresh" title="Refresh" className={cls} onClick={() => refetch()} disabled={isFetching}>
+      <RefreshCwIcon className={isFetching ? "animate-spin" : ""} />
+    </Button>
+  )
+  // phones without a status dropdown: Refresh sits beside the search box instead of on its own row
   const search = (
-    <div className={`relative ${compact ? "w-full md:w-56" : "w-full md:max-w-xs"}`}>
+    <div className={`flex items-center gap-2 ${compact ? "w-full md:w-56" : "w-full md:max-w-xs"}`}>
+    <div className="relative flex-1">
       <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
@@ -150,6 +157,8 @@ export function DataTable<T>({
         onChange={(e) => set({ q: e.target.value })}
       />
     </div>
+    {!status && refresh("md:hidden")}
+    </div>
   )
   return (
     <div className={`flex flex-col gap-3 ${height === "fill" ? "min-h-0 flex-1" : ""}`}>
@@ -159,7 +168,7 @@ export function DataTable<T>({
         <div className={`flex w-full items-center gap-2 md:w-auto ${compact ? "max-md:flex-wrap" : "flex-wrap"}`}>
           {status && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" className="max-md:flex-1 max-md:justify-between" />}>
+              <DropdownMenuTrigger render={<Button variant="outline" />}>
                 Status: {statusText} <ChevronDownIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -190,9 +199,7 @@ export function DataTable<T>({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>}
-          <Button variant="outline" size="icon" aria-label="Refresh" title="Refresh" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCwIcon className={isFetching ? "animate-spin" : ""} />
-          </Button>
+          {refresh(status ? "" : "max-md:hidden")}
           {toolbar}
         </div>
       </div>

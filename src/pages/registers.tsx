@@ -50,7 +50,7 @@ export function RegistersPage() {
             value={code}
             onValueChange={(v) => setSp((p) => (p.set("state", String(v)), p.delete("registers_page"), p), { replace: true })}
           >
-            <SelectTrigger aria-label="State" className="max-md:flex-1 md:w-44">
+            <SelectTrigger aria-label="State" className="w-44">
               <SelectValue placeholder="State" />
             </SelectTrigger>
             <SelectContent>
