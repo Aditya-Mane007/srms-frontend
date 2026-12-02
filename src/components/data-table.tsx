@@ -1,7 +1,7 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react"
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Columns3Icon, RefreshCwIcon, SearchIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Columns3Icon, FilterXIcon, RefreshCwIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { must, type Schemas } from "@/api/client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonRows } from "@/components/skeletons"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -58,6 +59,7 @@ export function DataTable<T>({
   empty = "Nothing here yet.",
   height = "auto",
   toolbar,
+  filters,
   compact = false,
   title,
 }: {
@@ -79,6 +81,8 @@ export function DataTable<T>({
   height?: "auto" | "fill"
   /** extra buttons (e.g. Add …), shown just before Refresh */
   toolbar?: ReactNode
+  /** extra dropdowns beside Status (e.g. State); on narrow phones they move into the Filters sheet with it */
+  filters?: ReactNode
   /** small lists: no column picker, no pager (loads up to 100 rows), search sits beside Refresh */
   compact?: boolean
   /** compact only: heading shown on the left of the toolbar */
@@ -143,7 +147,52 @@ export function DataTable<T>({
       <RefreshCwIcon className={isFetching ? "animate-spin" : ""} />
     </Button>
   )
-  // phones: Refresh always sits beside the search box, so the dropdown row never overflows onto a third line
+
+  // Phones: how the dropdown row fits, measured from its natural width.
+  // row = dropdowns + Refresh fit; split = only the dropdowns fit (they share the row, Refresh moves beside search);
+  // sheet = not even the dropdowns fit (a Filters button opens them in a bottom sheet, Refresh at the far right).
+  const hasFilters = !!status || !!filters
+  const rowRef = useRef<HTMLDivElement>(null)
+  const probeRef = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<"row" | "split" | "sheet">("split")
+  useLayoutEffect(() => {
+    const row = rowRef.current, probe = probeRef.current
+    if (!row || !probe || compact || !hasFilters) return
+    const fit = () => {
+      const w = row.clientWidth, need = probe.offsetWidth
+      setMode(need + 8 + 36 <= w ? "row" : need <= w ? "split" : "sheet")
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(row)
+    ro.observe(probe)
+    return () => ro.disconnect()
+  }, [compact, hasFilters])
+  const m = compact || !hasFilters ? "split" : mode
+
+  const statusMenu = status && (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" className="justify-between" />}>
+        {/* every label stacked in one cell: the button keeps the width of the longest, so it never jumps */}
+        <span className="grid text-left">
+          {["All", status.active, status.inactive].map((l) => (
+            <span key={l} className={`col-start-1 row-start-1 ${l === statusText ? "" : "invisible"}`} aria-hidden={l !== statusText}>
+              Status: {l}
+            </span>
+          ))}
+        </span>
+        <ChevronDownIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {([null, "active", "inactive"] as const).map((v) => (
+          <DropdownMenuItem key={v ?? "all"} onClick={() => set({ status: v })}>
+            <CheckIcon className={v === st ? "" : "invisible"} aria-hidden /> {v ? status[v] : "All"}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
   const search = (
     <div className={`flex items-center gap-2 ${compact ? "w-full md:w-56" : "w-full md:max-w-xs"}`}>
     <div className="relative flex-1">
@@ -157,36 +206,40 @@ export function DataTable<T>({
         onChange={(e) => set({ q: e.target.value })}
       />
     </div>
-    {refresh("md:hidden")}
+    {m === "split" && refresh("md:hidden")}
     </div>
   )
   return (
     <div className={`flex flex-col gap-3 ${height === "fill" ? "min-h-0 flex-1" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {compact ? <div className="flex items-center gap-2">{title}</div> : search}
-        {/* phones: this row takes the full width and the dropdowns share it */}
-        <div className={`flex w-full items-center gap-2 md:w-auto ${compact ? "max-md:flex-wrap" : "flex-wrap"}`}>
-          {status && (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" />}>
-                {/* every label stacked in one cell: the button keeps the width of the longest, so it never jumps */}
-                <span className="grid text-left">
-                  {["All", status.active, status.inactive].map((l) => (
-                    <span key={l} className={`col-start-1 row-start-1 ${l === statusText ? "" : "invisible"}`} aria-hidden={l !== statusText}>
-                      Status: {l}
-                    </span>
-                  ))}
-                </span>
-                <ChevronDownIcon />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {([null, "active", "inactive"] as const).map((v) => (
-                  <DropdownMenuItem key={v ?? "all"} onClick={() => set({ status: v })}>
-                    <CheckIcon className={v === st ? "" : "invisible"} aria-hidden /> {v ? status[v] : "All"}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+        <div ref={rowRef} className={`relative flex w-full items-center gap-2 md:w-auto ${compact ? "max-md:flex-wrap" : "flex-wrap"}`}>
+          {hasFilters && (
+            <div className={`flex items-center gap-2 ${m === "split" && !compact ? "max-md:flex-1 max-md:*:flex-1" : ""} ${m === "sheet" ? "max-md:hidden" : ""}`}>
+              {statusMenu}
+              {filters}
+            </div>
+          )}
+          {m === "sheet" && (
+            <Sheet>
+              <SheetTrigger render={<Button variant="outline" className="md:hidden" />}>
+                <SlidersHorizontalIcon /> Filters{st ? " · 1" : ""}
+              </SheetTrigger>
+              <SheetContent side="bottom">
+                <SheetHeader>
+                  <SheetTitle>Filters</SheetTitle>
+                  <SheetDescription>Narrow down the list.</SheetDescription>
+                </SheetHeader>
+                <div className="flex flex-col gap-3 px-4 *:w-full">
+                  {statusMenu}
+                  {filters}
+                </div>
+                <SheetFooter>
+                  {st && <Button variant="outline" onClick={() => set({ status: null })}><FilterXIcon /> Reset filters</Button>}
+                  <SheetClose render={<Button />}><CheckIcon /> Done</SheetClose>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
           )}
           {compact && search}
           {!compact && <DropdownMenu>
@@ -208,8 +261,16 @@ export function DataTable<T>({
             </DropdownMenuContent>
           </DropdownMenu>}
           {toolbar}
-          {/* always the last button; on phones it moves beside the search box */}
-          {refresh("max-md:hidden")}
+          {/* always the last button; on phones beside the search box (split) or at the far right of this row */}
+          {refresh(m === "split" ? "max-md:hidden" : "max-md:ml-auto")}
+          {/* invisible copy at natural width, measured to pick the phone layout */}
+          {!compact && hasFilters && (
+            <div ref={probeRef} aria-hidden inert className="pointer-events-none invisible absolute top-0 left-0 flex w-max items-center gap-2 md:hidden">
+              {statusMenu}
+              {filters}
+              {toolbar}
+            </div>
+          )}
         </div>
       </div>
 
