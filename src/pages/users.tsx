@@ -200,7 +200,7 @@ export function UsersPage() {
         status={{ active: "Active", inactive: "Disabled" }}
         columns={[
           { key: "name", label: "Name", cell: (u) => u.name },
-          { key: "email", label: "Email", cell: (u) => u.email },
+          { key: "email", card: "sub", label: "Email", cell: (u) => u.email },
           { key: "lastLogin", label: "Last sign-in", cell: (u) => (u.lastLoginAt ? <Ago iso={u.lastLoginAt} /> : "Never") },
           { key: "status", label: "Status", cell: (u) => <StatusBadge active={u.active} off="Disabled" /> },
         ]}

@@ -264,7 +264,7 @@ export function Masters({ companyId }: { companyId: string }) {
           actions={(c) => <CatActions c={c} companyId={companyId} />}
           empty={{ title: "Add a skill category", text: "Skilled, semi-skilled and so on; minimum wages are set per category." }}
           columns={[
-            { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
+            { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (c) => c.code },
             { key: "name", label: "Name", cell: (c) => c.name },
             { key: "status", label: "Status", cell: (c) => <StatusBadge active={c.active} /> },
           ]}
@@ -307,10 +307,10 @@ export function Masters({ companyId }: { companyId: string }) {
           empty={{ title: "Add a minimum wage", text: "The wage each skill category must be paid from a date onwards." }}
           columns={[
             { key: "category", label: "Category", cell: (w) => w.category.name },
-            { key: "valid", label: "Valid", cell: (w) => `${ddmmyyyy(w.validFrom)} to ${ddmmyyyy(w.validTo)}` },
+            { key: "valid", card: "sub", label: "Valid", cell: (w) => `${ddmmyyyy(w.validFrom)} to ${ddmmyyyy(w.validTo)}` },
             { key: "basic", label: "Basic", className: "text-right tabular-nums", cell: (w) => w.basic },
             { key: "vda", label: "VDA", className: "text-right tabular-nums", cell: (w) => w.vda },
-            { key: "total", label: "Total", className: "text-right tabular-nums", cell: (w) => w.total },
+            { key: "total", card: "sub", label: "Total", className: "text-right tabular-nums", cell: (w) => w.total },
             { key: "ot", label: "OT/hour", className: "text-right tabular-nums", cell: (w) => w.overtimePerHour },
           ]}
         />
@@ -347,7 +347,7 @@ export function Masters({ companyId }: { companyId: string }) {
           empty={{ title: "Add a designation", text: "Job titles, each in a skill category." }}
           columns={[
             { key: "designation", label: "Designation", cell: (d) => d.designation },
-            { key: "category", label: "Skill category", cell: (d) => catName(d.skillCategoryId) },
+            { key: "category", card: "sub", label: "Skill category", cell: (d) => catName(d.skillCategoryId) },
           ]}
         />
       </Section>

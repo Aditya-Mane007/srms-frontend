@@ -50,7 +50,7 @@ export function RegistersPage() {
             value={code}
             onValueChange={(v) => setSp((p) => (p.set("state", String(v)), p.delete("registers_page"), p), { replace: true })}
           >
-            <SelectTrigger aria-label="State" className="w-44">
+            <SelectTrigger aria-label="State" className="max-md:flex-1 md:w-44">
               <SelectValue placeholder="State" />
             </SelectTrigger>
             <SelectContent>
@@ -61,7 +61,7 @@ export function RegistersPage() {
           </Select>
         }
         columns={[
-          { key: "code", label: "Code", className: "font-mono", cell: (r) => r.code },
+          { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (r) => r.code },
           {
             key: "name",
             label: "Name",
@@ -71,7 +71,7 @@ export function RegistersPage() {
               </Link>
             ),
           },
-          { key: "when", label: "Generated when", cell: (r) => <When p={r.population} /> },
+          { key: "when", card: "sub", label: "Generated when", cell: (r) => <When p={r.population} /> },
           { key: "document", label: "Document", cell: (r) => <DocType word={r.kind === "WORD"} /> },
           { key: "type", label: "Type", cell: (r) => <TypeBadge common={r.common} /> },
           { key: "status", label: "Status", cell: (r) => <StatusBadge active={r.active} /> },

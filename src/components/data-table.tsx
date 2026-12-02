@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { Fragment, useEffect, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Columns3Icon, RefreshCwIcon, SearchIcon } from "lucide-react"
@@ -28,7 +28,8 @@ export function StatusBadge({ active, off = "Inactive" }: { active: boolean; off
 
 export type ListParams = { limit: number; offset: number; q?: string; status?: "active" | "inactive" }
 type Meta = Schemas["ListMeta"]
-export type Column<T> = { key: string; label: string; cell: (r: T) => ReactNode; className?: string }
+/** card: where the column goes on a phone card. Default: "name" (or the first column) is the title, "status" the badge, the rest hidden. */
+export type Column<T> = { key: string; label: string; cell: (r: T) => ReactNode; className?: string; card?: "title" | "sub" }
 
 const SIZES = [10, 20, 50, 100]
 
@@ -132,10 +133,13 @@ export function DataTable<T>({
   }
   const shown = columns.filter((c) => !hidden.includes(c.key))
   const span = shown.length + (actions ? 1 : 0)
+  const cardTitle = columns.find((c) => c.card === "title") ?? columns.find((c) => c.key === "name") ?? columns[0]
+  const cardSubs = columns.filter((c) => c.card === "sub")
+  const cardBadge = columns.find((c) => c.key === "status")
   const statusText = st ? status?.[st] : "All"
 
   const search = (
-    <div className={`relative ${compact ? "w-56" : "w-full max-w-xs"}`}>
+    <div className={`relative ${compact ? "w-full md:w-56" : "w-full md:max-w-xs"}`}>
       <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
@@ -151,10 +155,11 @@ export function DataTable<T>({
     <div className={`flex flex-col gap-3 ${height === "fill" ? "min-h-0 flex-1" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {compact ? <div className="flex items-center gap-2">{title}</div> : search}
-        <div className={`flex items-center gap-2 ${compact ? "" : "flex-wrap"}`}>
+        {/* phones: this row takes the full width and the dropdowns share it */}
+        <div className={`flex w-full items-center gap-2 md:w-auto ${compact ? "max-md:flex-wrap" : "flex-wrap"}`}>
           {status && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" />}>
+              <DropdownMenuTrigger render={<Button variant="outline" className="max-md:flex-1 max-md:justify-between" />}>
                 Status: {statusText} <ChevronDownIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -168,7 +173,7 @@ export function DataTable<T>({
           )}
           {compact && search}
           {!compact && <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" />}>
+            <DropdownMenuTrigger render={<Button variant="outline" className="max-md:hidden" />}>
               <Columns3Icon /> Columns
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -193,7 +198,7 @@ export function DataTable<T>({
       </div>
 
 
-      <div className={`rounded-lg border ${height === "fill" ? "min-h-0 flex-1 overflow-hidden [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-auto" : "overflow-hidden"}`}>
+      <div className={`rounded-lg border max-md:hidden ${height === "fill" ? "min-h-0 flex-1 overflow-hidden [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-auto" : "overflow-hidden"}`}>
         <Table>
           {/* sticky inside the scrolling table container; opaque so rows don't show through, inset line because collapsed borders don't stick */}
           <TableHeader className="sticky top-0 z-10 bg-muted [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
@@ -240,6 +245,47 @@ export function DataTable<T>({
         </Table>
       </div>
 
+      <div className={`flex flex-col gap-2 md:hidden ${height === "fill" ? "min-h-0 flex-1 overflow-y-auto" : ""}`} aria-busy={isFetching}>
+        {!rows ? (
+          <SkeletonRows cols={1} />
+        ) : rows.length ? (
+          rows.map((r) => (
+            <div key={rowKey(r)} className="rounded-lg border px-3 py-2.5 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1 truncate font-medium">{cardTitle.cell(r)}</div>
+                {cardBadge?.cell(r)}
+                {actions?.(r)}
+              </div>
+              {cardSubs.length > 0 && (
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                  {cardSubs.map((c, i) => (
+                    <Fragment key={c.key}>
+                      {i > 0 && <span aria-hidden>·</span>}
+                      <span>{c.cell(r)}</span>
+                    </Fragment>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        ) : (
+          <div className="rounded-lg border px-3 py-6 text-center text-sm text-muted-foreground">
+            {q || st ? (
+              <>
+                No matches.{" "}
+                <Button variant="link" className="h-auto p-0" onClick={() => set({ q: null, status: null })}>Clear search</Button>
+              </>
+            ) : typeof empty === "string" ? empty : (
+              <div className="flex flex-col items-center gap-1">
+                <span className="font-medium text-foreground">{empty.title}</span>
+                <span>{empty.text}</span>
+                {toolbar && <div className="mt-3 flex gap-2">{toolbar}</div>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {meta && !compact && <Pager meta={meta} size={size} onPage={(p) => set({ page: p })} onSize={(s) => set({ size: s === 100 ? null : s })} />}
     </div>
   )
@@ -252,7 +298,7 @@ function Pager({ meta, size, onPage, onSize }: { meta: Meta; size: number; onPag
   const to = Math.min(meta.offset + meta.limit, meta.total_items)
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <div className="flex items-center gap-2 text-muted-foreground">
+      <div className="flex items-center gap-2 text-muted-foreground max-md:hidden">
         <span aria-hidden>Rows per page</span>
         <Select items={SIZES.map((s) => ({ value: String(s), label: String(s) }))} value={String(size)} onValueChange={(v) => onSize(Number(v))}>
           <SelectTrigger size="sm" aria-label="Rows per page" className="w-18">
@@ -268,14 +314,17 @@ function Pager({ meta, size, onPage, onSize }: { meta: Meta; size: number; onPag
           {from}–{to} of {meta.total_items}
         </span>
       </div>
-      <nav aria-label="Pages" className="flex items-center gap-1">
+      <nav aria-label="Pages" className="flex items-center gap-1 max-md:w-full max-md:justify-between">
         <Button variant="ghost" size="sm" disabled={!meta.has_previous_page} onClick={() => onPage(p - 1)}>
-          <ChevronLeftIcon /> Previous
+          <ChevronLeftIcon /> <span className="max-md:sr-only">Previous</span>
         </Button>
+        <span className="text-muted-foreground md:hidden" aria-live="polite">
+          {from}–{to} of {meta.total_items} · Page {p} of {pages}
+        </span>
         {Array.from({ length: pages }, (_, i) => i + 1)
           .filter((i) => i === 1 || i === pages || Math.abs(i - p) <= 1)
           .map((i, n, arr) => (
-            <span key={i} className="flex items-center gap-1">
+            <span key={i} className="flex items-center gap-1 max-md:hidden">
               {n > 0 && i - arr[n - 1] > 1 && <span aria-hidden className="px-1 text-muted-foreground">…</span>}
               <Button
                 variant={i === p ? "outline" : "ghost"}
@@ -289,7 +338,7 @@ function Pager({ meta, size, onPage, onSize }: { meta: Meta; size: number; onPag
             </span>
           ))}
         <Button variant="ghost" size="sm" disabled={!meta.has_next_page} onClick={() => onPage(p + 1)}>
-          Next <ChevronRightIcon />
+          <span className="max-md:sr-only">Next</span> <ChevronRightIcon />
         </Button>
       </nav>
     </div>

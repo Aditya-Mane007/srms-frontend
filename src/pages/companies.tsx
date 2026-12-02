@@ -10,7 +10,7 @@ import { api, must, type Schemas } from "@/api/client"
 import { useClient, useCompany, useSelection } from "@/data"
 import { EmployeeSeedDialog } from "@/components/employee-seed"
 import { GenerationHistory, MonthRegisters } from "@/components/month-registers"
-import { DataTable, StatusBadge } from "@/components/data-table"
+import { type Column, DataTable, StatusBadge } from "@/components/data-table"
 import { ConfirmDialog, FormDialog } from "@/components/form-dialog"
 import { PlaceFields, SiteDetailFields, TextField } from "@/components/fields"
 import { InfoPanel, ProfileHeader, profileGrid } from "@/components/profile"
@@ -86,7 +86,7 @@ export function CompaniesPage() {
         status={{ active: "Active", inactive: "Inactive" }}
         empty="You don't have any companies assigned yet. Ask your admin to assign one."
         columns={[
-          { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
+          { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (c) => c.code },
           {
             key: "name",
             label: "Name",
@@ -306,7 +306,7 @@ export function CompanyPage() {
             status={{ active: "Active", inactive: "Inactive" }}
             empty={{ title: "Add your first client", text: "Clients hold the sites and employees you generate registers for." }}
             columns={[
-              { key: "code", label: "Code", className: "font-mono", cell: (c) => c.code },
+              { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (c) => c.code },
               {
                 key: "name",
                 label: "Name",
@@ -347,10 +347,10 @@ function ClientCreateFields() {
 }
 
 type Employee = components["schemas"]["Employee"] & { site: { siteCode: string } }
-const employeeColumns = [
-  { key: "empCode", label: "Code", className: "font-mono", cell: (e: Employee) => e.empCode },
+const employeeColumns: Column<Employee>[] = [
+  { key: "empCode", card: "sub", label: "Code", className: "font-mono", cell: (e: Employee) => e.empCode },
   { key: "name", label: "Name", cell: (e: Employee) => e.name },
-  { key: "site", label: "Site", className: "font-mono", cell: (e: Employee) => e.site.siteCode },
+  { key: "site", card: "sub", label: "Site", className: "font-mono", cell: (e: Employee) => e.site.siteCode },
   { key: "designation", label: "Designation", cell: (e: Employee) => e.designation },
   { key: "joinDate", label: "Joined", cell: (e: Employee) => format(parseISO(e.joinDate), "dd MMM, yyyy") },
 ]
@@ -488,7 +488,7 @@ export function ClientPage() {
               status={{ active: "Active", inactive: "Inactive" }}
               empty={{ title: "Add the first site", text: "Each site is a location where this client's employees work." }}
               columns={[
-                { key: "siteCode", label: "Site code", className: "font-mono", cell: (s) => s.siteCode },
+                { key: "siteCode", card: "sub", label: "Site code", className: "font-mono", cell: (s) => s.siteCode },
                 { key: "name", label: "Name", cell: (s) => s.name },
                 { key: "status", label: "Status", cell: (s) => status(s.active) },
               ]}
