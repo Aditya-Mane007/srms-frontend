@@ -5504,6 +5504,8 @@ export interface components {
             active: boolean;
             /** @description true = shared state register, read-only */
             common: boolean;
+            /** @enum {string} */
+            population: "month" | "all" | "joiners" | "exits" | "women";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */

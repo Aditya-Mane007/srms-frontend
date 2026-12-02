@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
+import { CalendarIcon, CopyIcon, FileSpreadsheetIcon, FileTextIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon, UserMinusIcon, UserPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
 import { usePermissions } from "@/access"
@@ -71,6 +71,7 @@ export function RegistersPage() {
               </Link>
             ),
           },
+          { key: "when", label: "Generated when", cell: (r) => <When p={r.population} /> },
           { key: "document", label: "Document", cell: (r) => <DocType word={r.kind === "WORD"} /> },
           { key: "type", label: "Type", cell: (r) => <TypeBadge common={r.common} /> },
           { key: "status", label: "Status", cell: (r) => <StatusBadge active={r.active} /> },
@@ -393,5 +394,25 @@ function RegisterActions({ r, stateCode }: { r: Schemas["Register"]; stateCode?:
         This can't be undone. To keep it but stop using it, deactivate it instead.
       </ConfirmDialog>
     </>
+  )
+}
+
+/** Conditional registers (joiners, exits) get a tinted chip; every-month ones stay plain. */
+function When({ p }: { p: Schemas["RegisterSummary"]["population"] }) {
+  if (p === "joiners" || p === "exits")
+    return (
+      <span
+        title={p === "joiners" ? "Skipped in months with no joiners" : "Skipped in months when nobody leaves"}
+        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs [&_svg]:size-3.5 ${p === "joiners" ? "bg-primary/10 text-primary" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}
+      >
+        {p === "joiners" ? <UserPlusIcon aria-hidden /> : <UserMinusIcon aria-hidden />}
+        {p === "joiners" ? "Only for new joiners" : "Only for employees who left"}
+      </span>
+    )
+  const who = { all: " · all employees", women: " · women employees", month: "" }[p]
+  return (
+    <span className="inline-flex items-center gap-1 text-muted-foreground [&_svg]:size-3.5">
+      <CalendarIcon aria-hidden /> Every month{who}
+    </span>
   )
 }
