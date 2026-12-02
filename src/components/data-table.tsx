@@ -77,7 +77,7 @@ export function DataTable<T>({
   empty?: string | { title: string; text: string }
   /** "auto" grows with its rows; "fill" takes the parent's free height (flex-1) and scrolls the rows inside */
   height?: "auto" | "fill"
-  /** extra buttons (e.g. Add …), shown right after Refresh */
+  /** extra buttons (e.g. Add …), shown just before Refresh */
   toolbar?: ReactNode
   /** small lists: no column picker, no pager (loads up to 100 rows), search sits beside Refresh */
   compact?: boolean
@@ -207,9 +207,9 @@ export function DataTable<T>({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>}
-          {/* phones: Refresh goes to the far right of the dropdown row */}
-          {refresh(status ? "max-md:order-last max-md:ml-auto" : "max-md:hidden")}
           {toolbar}
+          {/* always the last button; on phones pushed to the far right of its row */}
+          {refresh(status ? "max-md:ml-auto" : "max-md:hidden")}
         </div>
       </div>
 
