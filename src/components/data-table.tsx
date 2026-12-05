@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Columns3Icon, FilterXIcon, RefreshCwIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Columns3Icon, FilterXIcon, InboxIcon, SearchXIcon, RefreshCwIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react"
 import { must, type Schemas } from "@/api/client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -75,8 +75,8 @@ export function DataTable<T>({
   searchLabel?: string
   /** labels for the status filter; omit for lists without a status */
   status?: { active: string; inactive: string }
-  /** text, or a headline + line; the toolbar's buttons (e.g. Add …) repeat under it as the next step */
-  empty?: string | { title: string; text: string }
+  /** text, or a headline + line; `action` (e.g. the page's Add button) or else the toolbar's buttons show under it as the next step */
+  empty?: string | { title: string; text: string; icon?: ReactNode; action?: ReactNode }
   /** "auto" grows with its rows; "fill" takes the parent's free height (flex-1) and scrolls the rows inside */
   height?: "auto" | "fill"
   /** extra buttons (e.g. Add …), shown just before Refresh */
@@ -210,6 +210,26 @@ export function DataTable<T>({
     {m === "split" && refresh("md:hidden")}
     </div>
   )
+  const filtered = !!(q || st)
+  const e = typeof empty === "string" ? { title: empty, text: "" } : empty
+  const act = typeof empty === "string" ? undefined : (e.action ?? toolbar)
+  const emptyState = (
+    <div className="flex flex-col items-center gap-1.5 px-3 py-8 text-center text-sm text-muted-foreground">
+      <span aria-hidden className={`mb-1 grid size-10 place-items-center rounded-full [&_svg]:size-5 ${filtered || !act ? "bg-muted" : "bg-accent text-accent-foreground"}`}>
+        {filtered ? <SearchXIcon /> : (e.icon ?? <InboxIcon />)}
+      </span>
+      <span className="font-medium text-foreground">{filtered ? (q ? `No matches for "${q}"` : "No matches") : e.title}</span>
+      {(filtered || e.text) && <span>{filtered ? "Check the spelling or clear the filters." : e.text}</span>}
+      {filtered ? (
+        <Button variant="outline" size="sm" className="mt-2" onClick={() => set({ q: null, status: null })}>
+          <FilterXIcon /> Clear filters
+        </Button>
+      ) : (
+        act && <div className="mt-2 flex gap-2">{act}</div>
+      )}
+    </div>
+  )
+
   return (
     <div className={`flex flex-col gap-3 ${height === "fill" ? "tall:min-h-0 tall:flex-1" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -301,21 +321,8 @@ export function DataTable<T>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={span} className="h-16 text-center text-muted-foreground whitespace-normal">
-                  {q || st ? (
-                    <>
-                      No matches.{" "}
-                      <Button variant="link" className="h-auto p-0" onClick={() => set({ q: null, status: null })}>Clear search</Button>
-                    </>
-                  ) : typeof empty === "string" ? (
-                    empty
-                  ) : (
-                    <div className="flex flex-col items-center gap-1 py-6">
-                      <span className="font-medium text-foreground">{empty.title}</span>
-                      <span>{empty.text}</span>
-                      {toolbar && <div className="mt-3 flex gap-2">{toolbar}</div>}
-                    </div>
-                  )}
+                <TableCell colSpan={span} className="whitespace-normal">
+                  {emptyState}
                 </TableCell>
               </TableRow>
             )}
@@ -347,19 +354,8 @@ export function DataTable<T>({
             </div>
           ))
         ) : (
-          <div className="rounded-lg border px-3 py-6 text-center text-sm text-muted-foreground">
-            {q || st ? (
-              <>
-                No matches.{" "}
-                <Button variant="link" className="h-auto p-0" onClick={() => set({ q: null, status: null })}>Clear search</Button>
-              </>
-            ) : typeof empty === "string" ? empty : (
-              <div className="flex flex-col items-center gap-1">
-                <span className="font-medium text-foreground">{empty.title}</span>
-                <span>{empty.text}</span>
-                {toolbar && <div className="mt-3 flex gap-2">{toolbar}</div>}
-              </div>
-            )}
+          <div className="rounded-lg border">
+            {emptyState}
           </div>
         )}
       </div>

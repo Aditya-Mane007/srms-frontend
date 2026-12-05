@@ -57,10 +57,7 @@ const companyBody = (d: FormData) => ({
 export function CompaniesPage() {
   const qc = useQueryClient()
   const { select } = useSelection()
-  return (
-    <Page
-      crumbs={[{ label: "Companies" }]}
-      actions={
+  const addCompany = (
           <FormDialog
             need={["companies:create"]}
             trigger={<><PlusIcon /> Add company</>}
@@ -75,7 +72,11 @@ export function CompaniesPage() {
           >
             <CompanyFields />
           </FormDialog>
-      }
+  )
+  return (
+    <Page
+      crumbs={[{ label: "Companies" }]}
+      actions={addCompany}
     >
       <DataTable
         id="companies"
@@ -85,7 +86,7 @@ export function CompaniesPage() {
         rowKey={(c) => c.id}
         searchLabel="Search companies"
         status={{ active: "Active", inactive: "Inactive" }}
-        empty="You don't have any companies assigned yet. Ask your admin to assign one."
+        empty={{ title: "No companies yet", text: "Add a company, or ask your admin to assign you one.", icon: <Building2Icon />, action: addCompany }}
         columns={[
           { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (c) => c.code },
           {
@@ -296,7 +297,7 @@ export function CompanyPage() {
             rowKey={(c) => c.id}
             searchLabel="Search clients"
             status={{ active: "Active", inactive: "Inactive" }}
-            empty={{ title: "Add your first client", text: "Clients hold the sites and employees you generate registers for." }}
+            empty={{ title: "Add your first client", text: "Clients hold the sites and employees you generate registers for.", icon: <BriefcaseIcon /> }}
             columns={[
               { key: "code", card: "sub", label: "Code", className: "font-mono", cell: (c) => c.code },
               {
@@ -471,7 +472,7 @@ export function ClientPage() {
               rowKey={(s) => s.id}
               searchLabel="Search sites"
               status={{ active: "Active", inactive: "Inactive" }}
-              empty={{ title: "Add the first site", text: "Each site is a location where this client's employees work." }}
+              empty={{ title: "Add the first site", text: "Each site is a location where this client's employees work.", icon: <MapPinIcon /> }}
               columns={[
                 { key: "siteCode", card: "sub", label: "Site code", className: "font-mono", cell: (s) => s.siteCode },
                 { key: "name", label: "Name", cell: (s) => s.name },

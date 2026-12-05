@@ -270,7 +270,32 @@ function AllCompanies() {
       </div>
 
       <Section title="Companies">
-        <Table>
+        {/* phones: one card per company instead of a sideways-scrolling table */}
+        <ul className="flex flex-col gap-2 md:hidden" aria-label="Companies">
+          {!o ? (
+            <Lines />
+          ) : (
+            o.companies.map((c) => (
+              <li key={c.id} className="flex flex-col gap-1.5 rounded-lg border px-3 py-2.5 text-sm">
+                <span className="flex items-center justify-between gap-2">
+                  <button type="button" className="min-w-0 truncate text-left font-medium text-primary underline-offset-2 hover:underline dark:text-accent-foreground" onClick={() => select({ companyId: c.id })}>
+                    {c.name}
+                  </button>
+                  <Badge className={`shrink-0 ${STATUS[c.registerStatus][1]}`}>{STATUS[c.registerStatus][0]}</Badge>
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {c.code} · {c.employees} employees
+                  {c.registerStatus === "uploading" && ` · Missing ${c.missingSlots.join(", ")}`}
+                </span>
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Bar percent={c.setupPercent} className="flex-1" />
+                  {c.setupPercent}% set up
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+        <Table className="max-md:hidden">
           <TableHeader>
             <TableRow>
               <TableHead>Company</TableHead>
