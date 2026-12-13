@@ -15,6 +15,7 @@ const ClientPage = lazy(() => import("@/pages/companies").then((m) => ({ default
 const CompaniesPage = lazy(() => import("@/pages/companies").then((m) => ({ default: m.CompaniesPage })))
 const CompanyPage = lazy(() => import("@/pages/companies").then((m) => ({ default: m.CompanyPage })))
 const DashboardPage = lazy(() => import("@/pages/dashboard").then((m) => ({ default: m.DashboardPage })))
+const MonthsPage = lazy(() => import("@/pages/months").then((m) => ({ default: m.MonthsPage })))
 const MastersPage = lazy(() => import("@/pages/masters").then((m) => ({ default: m.MastersPage })))
 const RegisterPage = lazy(() => import("@/pages/registers").then((m) => ({ default: m.RegisterPage })))
 const RegistersPage = lazy(() => import("@/pages/registers").then((m) => ({ default: m.RegistersPage })))
@@ -48,6 +49,7 @@ const router = createBrowserRouter(
                 <Route path="companies/:companyId" element={<RequireCan any={["companies:read"]}><CompanyPage /></RequireCan>} />
                 <Route path="companies/:companyId/masters" element={<RequireCan any={["companies:read"]}><MastersPage /></RequireCan>} />
                 <Route path="companies/:companyId/clients/:clientId" element={<RequireCan any={["clients:read"]}><ClientPage /></RequireCan>} />
+                <Route path="months" element={<RequireCan any={["companies:read"]}><MonthsPage /></RequireCan>} />
                 <Route path="registers" element={<RegistersPage />} />
                 <Route path="registers/:registerId" element={<RegisterPage />} />
                 <Route path="registers/:registerId/edit" element={<RegisterEditorPage />} />

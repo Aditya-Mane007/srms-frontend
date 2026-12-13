@@ -22,7 +22,7 @@ const OK = "border-transparent bg-accent text-accent-foreground"
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
 /** Working-month register status: label and badge colours (gray, amber, theme blue, green). */
-const STATUS = {
+export const STATUS = {
   not_started: ["Not started", "border-transparent bg-muted text-muted-foreground"],
   uploading: ["Uploading", WARN],
   ready: ["Ready to generate", OK],

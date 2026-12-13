@@ -44,7 +44,7 @@ import {
 const nav: { title: string; to?: string; icon: typeof ShieldIcon; need?: string[] }[] = [
   { title: "Dashboard", to: "/", icon: LayoutDashboardIcon },
   { title: "Companies", to: "/companies", icon: BuildingIcon, need: ["companies:read"] },
-  { title: "Months", icon: CalendarIcon },
+  { title: "Months", to: "/months", icon: CalendarIcon, need: ["companies:read"] },
   { title: "Registers", to: "/registers", icon: FileSpreadsheetIcon },
 ]
 

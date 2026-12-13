@@ -192,16 +192,33 @@ function Activity({ steps }: { steps: Step[] }) {
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, "0"), format(new Date(2000, i, 1), "MMMM")] as [string, string])
 
-/** Company page tab: pick a month, upload its three files, generate the registers ZIP. */
-export function MonthRegisters({ companyId, companyCode }: { companyId: string; companyCode: string }) {
+/** Month and year selects bound to ?month= (default: the working month). */
+export function MonthPicker() {
   const [sp, setSp] = useSearchParams()
-  const qc = useQueryClient()
-  const can = useCan()
-  const month = readMonth(sp.get("month"))
-  const [year, mm] = month.split("-")
+  const [year, mm] = readMonth(sp.get("month")).split("-")
   const [thisYear] = useState(() => new Date().getFullYear())
   const years = Array.from({ length: 4 }, (_, i) => String(thisYear - i))
   const setMonth = (y: string, m: string) => setSp((p) => (p.set("month", `${y}-${m}`), p), { replace: true })
+  return (
+    <>
+      <Select items={MONTHS.map(([value, label]) => ({ value, label }))} value={mm} onValueChange={(v) => setMonth(year, String(v))}>
+        <SelectTrigger aria-label="Month" className="w-36"><SelectValue /></SelectTrigger>
+        <SelectContent>{MONTHS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+      </Select>
+      <Select items={years.map((y) => ({ value: y, label: y }))} value={year} onValueChange={(v) => setMonth(String(v), mm)}>
+        <SelectTrigger aria-label="Year" className="w-24"><SelectValue /></SelectTrigger>
+        <SelectContent>{years.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+      </Select>
+    </>
+  )
+}
+
+/** Company page tab: pick a month, upload its three files, generate the registers ZIP. */
+export function MonthRegisters({ companyId, companyCode }: { companyId: string; companyCode: string }) {
+  const [sp] = useSearchParams()
+  const qc = useQueryClient()
+  const can = useCan()
+  const month = readMonth(sp.get("month"))
 
   const base = `/companies/${companyId}/months/${month}`
   const key = ["uploads", companyId, month]
@@ -275,14 +292,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Select items={MONTHS.map(([value, label]) => ({ value, label }))} value={mm} onValueChange={(v) => setMonth(year, String(v))}>
-          <SelectTrigger aria-label="Month" className="w-36"><SelectValue /></SelectTrigger>
-          <SelectContent>{MONTHS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select items={years.map((y) => ({ value: y, label: y }))} value={year} onValueChange={(v) => setMonth(String(v), mm)}>
-          <SelectTrigger aria-label="Year" className="w-24"><SelectValue /></SelectTrigger>
-          <SelectContent>{years.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
-        </Select>
+        <MonthPicker />
         {can("registers:generate") && (
           <Button className="ml-auto" onClick={generate} disabled={!allIn || busy !== null} title={allIn ? undefined : "Upload all three files first"}>
             {busy === "generate" ? <LoaderIcon className="animate-spin" /> : <DownloadIcon />}
