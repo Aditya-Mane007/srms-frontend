@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { DownloadIcon, SaveIcon, UploadIcon, XIcon } from "lucide-react"
+import { CheckIcon, DownloadIcon, SaveIcon, UploadIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, authFetch, errorMessage, type Schemas } from "@/api/client"
 import { FileUpload, UploadProgress } from "@/components/file-upload"
@@ -11,10 +11,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 const MAX_BYTES = 20 * 1024 * 1024
 type RowError = { row: number; column: string; message: string }
+type Result = Schemas["SeedResult"] & Partial<Omit<Schemas["HrmsResult"], keyof Schemas["SeedResult"]>>
 type State =
   | { step: "pick" }
   | { step: "checking" | "saving"; file: File }
-  | { step: "preview"; file: File; result: Schemas["SeedResult"] }
+  | { step: "preview"; file: File; result: Result }
   | { step: "rejected"; file: File; errors: RowError[] }
 
 /** Error list as CSV (opens in Excel); no library needed. */
@@ -32,23 +33,39 @@ function downloadCsv(name: string, errors: RowError[]) {
  * Company employee seed dialog: pick → checked (dry run) → preview → Save.
  * Any row error rejects the whole file. The file stays in the browser between the two calls.
  */
-export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: { companyId: string; open: boolean; onOpenChange: (o: boolean) => void; onSaved: () => void }) {
+/** What the HRMS file changes, one preview section each (month import only). */
+function hrmsSections(r: Result): [string, string[]][] {
+  return ([
+    ["Joined", r.joined ?? []],
+    ["Transferred", (r.transferred ?? []).map((t) => `${t.empCode} · ${t.from} → ${t.to}`)],
+    ["Resigned", r.resigned ?? []],
+    ["Rejoined", r.rejoined ?? []],
+    ["Details updated", r.updated ?? []],
+    ["New sites", r.newSites],
+  ] as [string, string[]][]).filter(([, l]) => l.length)
+}
+
+/** With `month`: the monthly HRMS import (joiners, transfers, resignations) instead of the one-time seed. */
+export function EmployeeSeedDialog({ companyId, month, open, onOpenChange, onSaved }: { companyId: string; month?: string; open: boolean; onOpenChange: (o: boolean) => void; onSaved: () => void }) {
   const [state, setState] = useState<State>({ step: "pick" })
   const [error, setError] = useState<string | null>(null)
 
   const [sent, setSent] = useState({ name: "", sent: 0, total: 0 })
   const send = async (file: File, dryRun: boolean) => {
-    const { data, error: err } = await api.POST("/companies/{id}/employees/seed", {
-      params: { path: { id: companyId }, query: dryRun ? { dryRun: "true" } : {} },
+    const opts = {
+      params: { path: { id: companyId }, query: { ...(dryRun && { dryRun: "true" as const }), ...(month && { month }) } },
       body: file as unknown as string,
-      bodySerializer: (b) => b as unknown as BodyInit,
+      bodySerializer: (b: unknown) => b as BodyInit,
       headers: { "Content-Type": XLSX },
-      fetch: (req) => authFetch(req, (n, t) => setSent({ name: file.name, sent: n, total: t || file.size })),
-    })
+      fetch: (req: Request) => authFetch(req, (n, t) => setSent({ name: file.name, sent: n, total: t || file.size })),
+    }
+    const { data, error: err } = month
+      ? await api.POST("/companies/{id}/employees/import", opts as never)
+      : await api.POST("/companies/{id}/employees/seed", opts as never)
     const e = err as { error?: { code?: string; details?: unknown } } | undefined
     if (e?.error?.code === "SEED_REJECTED") return setState({ step: "rejected", file, errors: e.error.details as RowError[] })
     if (err) throw new Error(errorMessage(err))
-    return data!
+    return data as Result
   }
 
   const check = async (file: File) => {
@@ -70,7 +87,7 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
     try {
       const r = await send(file, false)
       if (!r) return
-      toast.success(`${r.created} employees added${r.skipped.length ? `, ${r.skipped.length} already there` : ""}`)
+      toast.success(month ? `HRMS file imported for ${monthName}` : `${r.created} employees added${r.skipped.length ? `, ${r.skipped.length} already there` : ""}`)
       setState({ step: "pick" })
       onSaved()
       onOpenChange(false)
@@ -80,6 +97,10 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
     }
   }
 
+  const monthName = month ? new Date(`${month}-01T00:00`).toLocaleString("en-IN", { month: "long", year: "numeric" }) : ""
+  const sections = state.step === "preview" && month ? hrmsSections(state.result) : []
+  const changes = sections.reduce((n, [k, l]) => n + (k === "New sites" ? 0 : l.length), 0)
+  const canSave = state.step === "preview" && (month ? sections.length > 0 : state.result.created > 0)
   const openChange = (o: boolean) => {
     if (!o) {
       setState({ step: "pick" })
@@ -91,16 +112,20 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
     <Dialog open={open} onOpenChange={openChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader className="-mx-4 -mt-4 border-b p-4 pr-12">
-          <DialogTitle>Seed employees</DialogTitle>
+          <DialogTitle>{month ? `Import HRMS file · ${monthName}` : "Seed employees"}</DialogTitle>
           <DialogDescription>
+            {month ? (
+              <>The month's HRMS .xlsx: the seed layout plus REMARKS (NEW JOINEE, TRANSFERRED, RESIGN, REJOINER) and DATE OF LEAVING (DD-MM-YYYY, needed for RESIGN). Nothing is saved until you confirm; running it again is safe.</>
+            ) : (<>
             One-time onboarding of this company's existing employees from the seed .xlsx: header in row 1, <code>*</code> = required, dates DD-MM-YYYY, and CLIENT holds each row's client code. Employees already there are skipped; new locations become new sites.
+            </>)}
           </DialogDescription>
         </DialogHeader>
     <div className="flex max-h-[60svh] flex-col gap-3 overflow-auto">
       {(state.step === "pick" || state.step === "rejected") && (
         <FileUpload
           accept=".xlsx"
-          label={state.step === "rejected" ? "Choose the fixed file" : "Choose seed file"}
+          label={state.step === "rejected" ? "Choose the fixed file" : month ? "Choose HRMS file" : "Choose seed file"}
           hint="Excel .xlsx, up to 20 MB"
           size={state.step === "rejected" ? "input" : "dropzone"}
           onFile={(f) => void check(f)}
@@ -111,7 +136,25 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
       )}
       <ErrorText error={error} />
 
-      {state.step === "preview" && (
+      {state.step === "preview" && month && (
+        <div className="flex flex-col gap-3" role="status">
+          <p>
+            <strong>{state.file.name}</strong> is valid:{" "}
+            {changes ? <><strong>{changes}</strong> change{changes === 1 ? "" : "s"}</> : "no changes"}
+            {state.result.skipped.length > 0 && <>, {state.result.skipped.length} employees unchanged</>}.
+          </p>
+          {sections.map(([title, list]) => (
+            <section key={title} aria-label={title} className="flex flex-col gap-1 border-t pt-2">
+              <h4 className="text-sm font-medium">{title} · {list.length}</h4>
+              <p className="font-mono text-sm text-muted-foreground">{list.join(", ")}</p>
+            </section>
+          ))}
+          <Button variant="outline" className="w-fit" onClick={() => setState({ step: "pick" })}>
+            <UploadIcon aria-hidden /> Choose another file
+          </Button>
+        </div>
+      )}
+      {state.step === "preview" && !month && (
         <div className="flex flex-col gap-3" role="status">
           <p>
             <strong>{state.file.name}</strong> is valid: <strong>{state.result.created}</strong> employees will be added
@@ -154,8 +197,8 @@ export function EmployeeSeedDialog({ companyId, open, onOpenChange, onSaved }: {
           <DialogClose render={<Button variant="outline" />}>
             <XIcon aria-hidden /> Cancel
           </DialogClose>
-          <Button onClick={() => state.step === "preview" && save(state.file)} disabled={state.step !== "preview" || state.result.created === 0}>
-            <SaveIcon aria-hidden /> {state.step === "saving" ? "Saving…" : "Save"}
+          <Button onClick={() => state.step === "preview" && save(state.file)} disabled={!canSave}>
+            {month ? <CheckIcon aria-hidden /> : <SaveIcon aria-hidden />} {state.step === "saving" ? "Saving…" : month ? "Confirm import" : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>

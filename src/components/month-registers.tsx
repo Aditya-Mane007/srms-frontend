@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { format, parse, subMonths } from "date-fns"
-import { ActivityIcon, CheckCircle2Icon, CircleDashedIcon, DownloadIcon, FileWarningIcon, LoaderIcon, XCircleIcon } from "lucide-react"
+import { ActivityIcon, UploadIcon, UsersIcon, CheckCircle2Icon, CircleDashedIcon, DownloadIcon, FileWarningIcon, LoaderIcon, XCircleIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, send } from "@/api/client"
 import type { paths } from "@/api/schema"
@@ -10,6 +10,7 @@ import { useCan } from "@/access"
 import { ErrorText } from "@/components/layout"
 import { Ago } from "@/components/ago"
 import { FileUpload, UploadProgress } from "@/components/file-upload"
+import { EmployeeSeedDialog } from "@/components/employee-seed"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonRows } from "@/components/skeletons"
@@ -223,6 +224,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
   const done = (s: Slot) => uploads?.find((u) => u.slot === s)
   const allIn = SLOTS.every(([s]) => done(s))
   const [steps, setSteps] = useState<Step[]>([])
+  const [hrmsOpen, setHrmsOpen] = useState(false)
   /** Runs `fn` as an Activity step; errors are toasted and kept on the step. */
   const track = async (text: string, fn: () => Promise<string | void>) => {
     const id = Date.now() + Math.random()
@@ -290,6 +292,22 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
         {issues("generate") && <IssuesButton i={issues("generate")!} />}
       </div>
 
+      {can("employees:write") && (
+        <section aria-label="Employee changes" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+          <div>
+            <h3 className="flex items-center gap-2 font-semibold"><UsersIcon className="size-4" aria-hidden /> Employee changes (HRMS)</h3>
+            <p className="text-sm text-muted-foreground">Joiners, transfers and resignations for {monthLabel(month)}. Upload before the files below.</p>
+          </div>
+          <Button variant="outline" onClick={() => setHrmsOpen(true)}><UploadIcon aria-hidden /> Upload HRMS file</Button>
+          <EmployeeSeedDialog
+            companyId={companyId}
+            month={month}
+            open={hrmsOpen}
+            onOpenChange={setHrmsOpen}
+            onSaved={() => Promise.all([qc.invalidateQueries({ queryKey: ["sites"] }), qc.invalidateQueries({ queryKey: ["employees", companyId] })])}
+          />
+        </section>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         {SLOTS.map(([slot, label]) => {
           const u = done(slot)

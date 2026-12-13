@@ -4043,6 +4043,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/companies/{id}/employees/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a month's HRMS change file (the seed layout plus REMARKS: blank / NEW JOINEE, TRANSFERRED, RESIGN with DATE OF LEAVING, REJOINER); dryRun=true is the preview. Upload it before generating that month */
+        post: {
+            parameters: {
+                query: {
+                    month: string;
+                    dryRun?: "true" | "false";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            responses: {
+                /** @description Checked (dry run) or saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HrmsResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in, or PERMISSIONS_STALE (refresh and retry) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, or another company's data */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Row errors; nothing saved. details = [{ row, column, message }] */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/states/{code}/registers": {
         parameters: {
             query?: never;
@@ -4217,33 +4307,174 @@ export interface paths {
                                 map?: {
                                     [key: string]: string;
                                 };
+                                number?: string;
+                                opening?: {
+                                    src: string;
+                                    col: string;
+                                } | {
+                                    lit: string;
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "rowNumber";
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "days";
+                                } | {
+                                    add: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    /** @default [] */
+                                    sub?: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    mul?: number;
+                                } | {
+                                    /** @enum {boolean} */
+                                    blank: true;
+                                };
+                                onGap?: {
+                                    src: string;
+                                    col: string;
+                                } | {
+                                    lit: string;
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "rowNumber";
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "days";
+                                } | {
+                                    add: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    /** @default [] */
+                                    sub?: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    mul?: number;
+                                } | {
+                                    /** @enum {boolean} */
+                                    blank: true;
+                                };
+                                onlyWith?: {
+                                    src: string;
+                                    col: string;
+                                };
                             }[];
                             /** @default false */
                             numberRow?: boolean;
+                            stackTitle?: boolean;
+                            gapRow?: boolean;
                             /** @default false */
                             totals?: boolean;
                             nilRow?: string;
+                            heights?: {
+                                title?: number;
+                                rules?: number;
+                                headers?: number;
+                                headings?: number;
+                                rows?: number;
+                            };
+                            headerSplit?: number;
+                            headerSpans?: [
+                                number,
+                                number
+                            ][][];
                             theme?: {
                                 font?: string;
                                 title?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
+                                };
+                                rules?: {
+                                    size?: number;
+                                    bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 headers?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 headings?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 body?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 totals?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                             };
                             /** @default {} */
@@ -4258,6 +4489,12 @@ export interface paths {
                                  * @enum {string}
                                  */
                                 orientation?: "landscape" | "portrait";
+                                margins?: {
+                                    left: number;
+                                    right: number;
+                                    top: number;
+                                    bottom: number;
+                                };
                             };
                         } | {
                             /** @enum {string} */
@@ -4268,6 +4505,28 @@ export interface paths {
                                     value: {
                                         src: string;
                                         col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
                                     };
                                 }[];
                                 deductions: {
@@ -4275,9 +4534,68 @@ export interface paths {
                                     value: {
                                         src: string;
                                         col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
                                     };
                                 }[];
                             };
+                            /** @default {} */
+                            fields?: {
+                                [key: string]: {
+                                    value: {
+                                        src: string;
+                                        col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
+                                    };
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    format?: "text" | "number" | "money";
+                                };
+                            };
+                            blankAs?: string;
                         };
                     };
                 };
@@ -4553,33 +4871,174 @@ export interface paths {
                                 map?: {
                                     [key: string]: string;
                                 };
+                                number?: string;
+                                opening?: {
+                                    src: string;
+                                    col: string;
+                                } | {
+                                    lit: string;
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "rowNumber";
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "days";
+                                } | {
+                                    add: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    /** @default [] */
+                                    sub?: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    mul?: number;
+                                } | {
+                                    /** @enum {boolean} */
+                                    blank: true;
+                                };
+                                onGap?: {
+                                    src: string;
+                                    col: string;
+                                } | {
+                                    lit: string;
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "rowNumber";
+                                } | {
+                                    /** @enum {string} */
+                                    fn: "days";
+                                } | {
+                                    add: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    /** @default [] */
+                                    sub?: {
+                                        src: string;
+                                        col: string;
+                                    }[];
+                                    mul?: number;
+                                } | {
+                                    /** @enum {boolean} */
+                                    blank: true;
+                                };
+                                onlyWith?: {
+                                    src: string;
+                                    col: string;
+                                };
                             }[];
                             /** @default false */
                             numberRow?: boolean;
+                            stackTitle?: boolean;
+                            gapRow?: boolean;
                             /** @default false */
                             totals?: boolean;
                             nilRow?: string;
+                            heights?: {
+                                title?: number;
+                                rules?: number;
+                                headers?: number;
+                                headings?: number;
+                                rows?: number;
+                            };
+                            headerSplit?: number;
+                            headerSpans?: [
+                                number,
+                                number
+                            ][][];
                             theme?: {
                                 font?: string;
                                 title?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
+                                };
+                                rules?: {
+                                    size?: number;
+                                    bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 headers?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 headings?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 body?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                                 totals?: {
                                     size?: number;
                                     bold?: boolean;
+                                    italic?: boolean;
+                                    underline?: boolean;
+                                    color?: string;
+                                    fill?: string;
+                                    /** @enum {string} */
+                                    align?: "left" | "center" | "right";
+                                    /** @enum {string} */
+                                    valign?: "top" | "center" | "bottom";
+                                    wrap?: boolean;
+                                    /** @enum {string} */
+                                    border?: "none" | "thin" | "medium" | "thick";
                                 };
                             };
                             /** @default {} */
@@ -4594,6 +5053,12 @@ export interface paths {
                                  * @enum {string}
                                  */
                                 orientation?: "landscape" | "portrait";
+                                margins?: {
+                                    left: number;
+                                    right: number;
+                                    top: number;
+                                    bottom: number;
+                                };
                             };
                         } | {
                             /** @enum {string} */
@@ -4604,6 +5069,28 @@ export interface paths {
                                     value: {
                                         src: string;
                                         col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
                                     };
                                 }[];
                                 deductions: {
@@ -4611,9 +5098,68 @@ export interface paths {
                                     value: {
                                         src: string;
                                         col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
                                     };
                                 }[];
                             };
+                            /** @default {} */
+                            fields?: {
+                                [key: string]: {
+                                    value: {
+                                        src: string;
+                                        col: string;
+                                    } | {
+                                        lit: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "rowNumber";
+                                    } | {
+                                        /** @enum {string} */
+                                        fn: "days";
+                                    } | {
+                                        add: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        /** @default [] */
+                                        sub?: {
+                                            src: string;
+                                            col: string;
+                                        }[];
+                                        mul?: number;
+                                    } | {
+                                        /** @enum {boolean} */
+                                        blank: true;
+                                    };
+                                    /**
+                                     * @default text
+                                     * @enum {string}
+                                     */
+                                    format?: "text" | "number" | "money";
+                                };
+                            };
+                            blankAs?: string;
                         };
                         active?: boolean;
                     };
@@ -5485,10 +6031,31 @@ export interface components {
             dryRun: boolean;
             /** @description employees created (or that would be, on a dry run) */
             created: number;
-            /** @description EMP_IDs already in the company */
+            /** @description EMP_IDs already in the company (HRMS file: change already saved) */
             skipped: string[];
             /** @description site codes created for new locations */
             newSites: string[];
+        };
+        HrmsResult: {
+            dryRun: boolean;
+            /** @description employees created (or that would be, on a dry run) */
+            created: number;
+            /** @description EMP_IDs already in the company (HRMS file: change already saved) */
+            skipped: string[];
+            /** @description site codes created for new locations */
+            newSites: string[];
+            /** @description EMP_IDs of new joiners */
+            joined: string[];
+            /** @description EMP_IDs whose details change */
+            updated: string[];
+            /** @description site codes: the old one to the end of the month, the new one from the 1st of the next */
+            transferred: {
+                empCode: string;
+                from: string;
+                to: string;
+            }[];
+            resigned: string[];
+            rejoined: string[];
         };
         RegisterSummary: {
             /** Format: uuid */
@@ -5504,14 +6071,34 @@ export interface components {
             active: boolean;
             /** @description true = shared state register, read-only */
             common: boolean;
-            /** @enum {string} */
-            population: "month" | "all" | "joiners" | "exits" | "women";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * @description who it covers: TABLE month/all; WORD month/joiners/exits/women
+             * @enum {string}
+             */
+            population: "month" | "all" | "joiners" | "exits" | "women";
         };
-        Register: components["schemas"]["RegisterSummary"] & {
+        Register: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tenantId: string | null;
+            /** Format: uuid */
+            stateId: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            kind: "TABLE" | "WORD";
+            active: boolean;
+            /** @description true = shared state register, read-only */
+            common: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
             /** @description Definition for TABLE, WordDefinition for WORD */
             definition: {
                 /**
@@ -5588,33 +6175,174 @@ export interface components {
                     map?: {
                         [key: string]: string;
                     };
+                    number?: string;
+                    opening?: {
+                        src: string;
+                        col: string;
+                    } | {
+                        lit: string;
+                    } | {
+                        /** @enum {string} */
+                        fn: "rowNumber";
+                    } | {
+                        /** @enum {string} */
+                        fn: "days";
+                    } | {
+                        add: {
+                            src: string;
+                            col: string;
+                        }[];
+                        /** @default [] */
+                        sub: {
+                            src: string;
+                            col: string;
+                        }[];
+                        mul?: number;
+                    } | {
+                        /** @enum {boolean} */
+                        blank: true;
+                    };
+                    onGap?: {
+                        src: string;
+                        col: string;
+                    } | {
+                        lit: string;
+                    } | {
+                        /** @enum {string} */
+                        fn: "rowNumber";
+                    } | {
+                        /** @enum {string} */
+                        fn: "days";
+                    } | {
+                        add: {
+                            src: string;
+                            col: string;
+                        }[];
+                        /** @default [] */
+                        sub: {
+                            src: string;
+                            col: string;
+                        }[];
+                        mul?: number;
+                    } | {
+                        /** @enum {boolean} */
+                        blank: true;
+                    };
+                    onlyWith?: {
+                        src: string;
+                        col: string;
+                    };
                 }[];
                 /** @default false */
                 numberRow: boolean;
+                stackTitle?: boolean;
+                gapRow?: boolean;
                 /** @default false */
                 totals: boolean;
                 nilRow?: string;
+                heights?: {
+                    title?: number;
+                    rules?: number;
+                    headers?: number;
+                    headings?: number;
+                    rows?: number;
+                };
+                headerSplit?: number;
+                headerSpans?: [
+                    number,
+                    number
+                ][][];
                 theme?: {
                     font?: string;
                     title?: {
                         size?: number;
                         bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
+                    };
+                    rules?: {
+                        size?: number;
+                        bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
                     };
                     headers?: {
                         size?: number;
                         bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
                     };
                     headings?: {
                         size?: number;
                         bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
                     };
                     body?: {
                         size?: number;
                         bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
                     };
                     totals?: {
                         size?: number;
                         bold?: boolean;
+                        italic?: boolean;
+                        underline?: boolean;
+                        color?: string;
+                        fill?: string;
+                        /** @enum {string} */
+                        align?: "left" | "center" | "right";
+                        /** @enum {string} */
+                        valign?: "top" | "center" | "bottom";
+                        wrap?: boolean;
+                        /** @enum {string} */
+                        border?: "none" | "thin" | "medium" | "thick";
                     };
                 };
                 /** @default {} */
@@ -5629,6 +6357,12 @@ export interface components {
                      * @enum {string}
                      */
                     orientation: "landscape" | "portrait";
+                    margins?: {
+                        left: number;
+                        right: number;
+                        top: number;
+                        bottom: number;
+                    };
                 };
             } | {
                 /** @enum {string} */
@@ -5639,6 +6373,28 @@ export interface components {
                         value: {
                             src: string;
                             col: string;
+                        } | {
+                            lit: string;
+                        } | {
+                            /** @enum {string} */
+                            fn: "rowNumber";
+                        } | {
+                            /** @enum {string} */
+                            fn: "days";
+                        } | {
+                            add: {
+                                src: string;
+                                col: string;
+                            }[];
+                            /** @default [] */
+                            sub: {
+                                src: string;
+                                col: string;
+                            }[];
+                            mul?: number;
+                        } | {
+                            /** @enum {boolean} */
+                            blank: true;
                         };
                     }[];
                     deductions: {
@@ -5646,9 +6402,68 @@ export interface components {
                         value: {
                             src: string;
                             col: string;
+                        } | {
+                            lit: string;
+                        } | {
+                            /** @enum {string} */
+                            fn: "rowNumber";
+                        } | {
+                            /** @enum {string} */
+                            fn: "days";
+                        } | {
+                            add: {
+                                src: string;
+                                col: string;
+                            }[];
+                            /** @default [] */
+                            sub: {
+                                src: string;
+                                col: string;
+                            }[];
+                            mul?: number;
+                        } | {
+                            /** @enum {boolean} */
+                            blank: true;
                         };
                     }[];
                 };
+                /** @default {} */
+                fields: {
+                    [key: string]: {
+                        value: {
+                            src: string;
+                            col: string;
+                        } | {
+                            lit: string;
+                        } | {
+                            /** @enum {string} */
+                            fn: "rowNumber";
+                        } | {
+                            /** @enum {string} */
+                            fn: "days";
+                        } | {
+                            add: {
+                                src: string;
+                                col: string;
+                            }[];
+                            /** @default [] */
+                            sub: {
+                                src: string;
+                                col: string;
+                            }[];
+                            mul?: number;
+                        } | {
+                            /** @enum {boolean} */
+                            blank: true;
+                        };
+                        /**
+                         * @default text
+                         * @enum {string}
+                         */
+                        format: "text" | "number" | "money";
+                    };
+                };
+                blankAs?: string;
             };
             /** @description a WORD register has its .docx */
             hasFile: boolean;

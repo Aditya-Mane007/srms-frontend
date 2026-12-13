@@ -179,7 +179,7 @@ export function RegisterEditorPage() {
   const { data: r, isPending } = useQuery({
     queryKey: ["registers", "one", registerId],
     enabled: !!registerId,
-    queryFn: () => must(api.GET("/registers/{id}", { params: { path: { id: registerId! } } })),
+    queryFn: () => must(api.GET("/registers/{id}", { params: { path: { id: registerId! } } })) as Promise<Schemas["Register"]>, // openapi-fetch widens the headerSpans tuples
   })
   const [def, setDef] = useState<Def | null>(null)
   const [name, setName] = useState("")

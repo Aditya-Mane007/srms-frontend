@@ -162,7 +162,7 @@ export function RegisterPage() {
   const { data: r, isPending } = useQuery({
     queryKey: ["registers", "one", registerId],
     enabled: !!registerId,
-    queryFn: () => must(api.GET("/registers/{id}", { params: { path: { id: registerId! } } })),
+    queryFn: () => must(api.GET("/registers/{id}", { params: { path: { id: registerId! } } })) as Promise<Schemas["Register"]>, // openapi-fetch widens the headerSpans tuples
   })
   const state = states.find((s) => s.id === r?.stateId)
   const crumbs = [{ label: "Registers", to: "/registers" }, ...(state ? [{ label: state.name, to: `/registers?state=${state.code}` }] : [])]
