@@ -222,10 +222,11 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
 
   const base = `/companies/${companyId}/months/${month}`
   const key = ["uploads", companyId, month]
-  const { data: uploads } = useQuery({
+  const { data: month$ } = useQuery({
     queryKey: key,
-    queryFn: () => must(api.GET("/companies/{id}/months/{month}/uploads", { params: { path: { id: companyId, month } } })).then((r) => r.data),
+    queryFn: () => must(api.GET("/companies/{id}/months/{month}/uploads", { params: { path: { id: companyId, month } } })),
   })
+  const uploads = month$?.data
   const [busy, setBusy] = useState<Slot | "generate" | null>(null)
   const [sent, setSent] = useState({ name: "", sent: 0, total: 0 })
   const [problems, setProblems] = useState<Partial<Record<Slot, string>>>({})
@@ -282,7 +283,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
       const res = await send(`${base}/generate`, { method: "POST" }).catch(keepIssues("generate"))
       setIssues("generate", null)
       const name = await save(res, `${companyCode}_${month}_registers.zip`)
-      await qc.invalidateQueries({ queryKey: ["generations", companyId] })
+      await Promise.all([qc.invalidateQueries({ queryKey: ["generations", companyId] }), qc.invalidateQueries({ queryKey: key })])
       toast.success(`${name} downloaded`)
       return `Saved ${name}`
     })
@@ -301,6 +302,11 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
         )}
         {issues("generate") && <IssuesButton i={issues("generate")!} />}
       </div>
+      {month$?.stale && (
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          <FileWarningIcon className="size-4 shrink-0" aria-hidden /> Out of date: files or the HRMS import changed after the last generation. Generate again.
+        </p>
+      )}
 
       {can("employees:write") && (
         <section aria-label="Employee changes" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
@@ -314,7 +320,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
             month={month}
             open={hrmsOpen}
             onOpenChange={setHrmsOpen}
-            onSaved={() => Promise.all([qc.invalidateQueries({ queryKey: ["sites"] }), qc.invalidateQueries({ queryKey: ["employees", companyId] })])}
+            onSaved={() => Promise.all([qc.invalidateQueries({ queryKey: ["sites"] }), qc.invalidateQueries({ queryKey: ["employees", companyId] }), qc.invalidateQueries({ queryKey: key })])}
           />
         </section>
       )}

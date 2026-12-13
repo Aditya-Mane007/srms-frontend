@@ -174,7 +174,7 @@ export function EmployeeSeedDialog({ companyId, month, open, onOpenChange, onSav
       {state.step === "rejected" && (
         <div className="flex flex-col gap-2">
           <p role="alert" className="text-sm text-destructive">
-            {state.file.name} has {state.errors.length} error{state.errors.length === 1 ? "" : "s"}. Nothing was saved; fix them and upload again.
+            {state.file.name} has {state.errors.length} error{state.errors.length === 1 ? "" : "s"}. Nothing was saved; fix {state.errors.length === 1 ? "it" : "them"} and upload again.
           </p>
           <Button variant="outline" className="w-fit" onClick={() => downloadCsv(state.file.name, state.errors)}>
             <DownloadIcon aria-hidden /> Download errors (CSV)

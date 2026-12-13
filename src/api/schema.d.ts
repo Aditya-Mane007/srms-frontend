@@ -2015,6 +2015,8 @@ export interface paths {
                                     generatedAt: string;
                                     generatedByName: string | null;
                                 } | null;
+                                /** @description a file or HRMS import came in after the last generation */
+                                stale: boolean;
                             };
                             /** @description last 3, newest first */
                             recentGenerations: {
@@ -5495,6 +5497,8 @@ export interface paths {
                                 /** Format: date-time */
                                 uploadedAt: string;
                             }[];
+                            /** @description a file or HRMS import came in after the last generation */
+                            stale: boolean;
                         };
                     };
                 };

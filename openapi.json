@@ -5406,12 +5406,17 @@
                             "generatedAt",
                             "generatedByName"
                           ]
+                        },
+                        "stale": {
+                          "type": "boolean",
+                          "description": "a file or HRMS import came in after the last generation"
                         }
                       },
                       "required": [
                         "month",
                         "uploads",
-                        "generated"
+                        "generated",
+                        "stale"
                       ]
                     },
                     "recentGenerations": {
@@ -12902,10 +12907,15 @@
                           "uploadedAt"
                         ]
                       }
+                    },
+                    "stale": {
+                      "type": "boolean",
+                      "description": "a file or HRMS import came in after the last generation"
                     }
                   },
                   "required": [
-                    "data"
+                    "data",
+                    "stale"
                   ]
                 }
               }

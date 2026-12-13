@@ -172,6 +172,7 @@ function CompanyDashboard({ id, label }: { id?: string; label?: string }) {
                     <span className="text-muted-foreground">
                       <Ago iso={o.month.generated.generatedAt} />
                       {o.month.generated.generatedByName && ` · ${o.month.generated.generatedByName}`}
+                      {o.month.stale && <Badge className={`ml-2 ${WARN}`}>Out of date</Badge>}
                     </span>
                   ) : (
                     <Badge className={WARN}>Not yet</Badge>

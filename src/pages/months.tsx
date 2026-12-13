@@ -64,7 +64,7 @@ export function MonthsPage() {
                     <span className="truncate font-medium">{c.name}</span>
                     <Badge className={`shrink-0 ${STATUS[c.registerStatus][1]}`}>{STATUS[c.registerStatus][0]}</Badge>
                   </span>
-                  <span className="text-xs text-muted-foreground">{c.code}{c.missingSlots.length > 0 && ` · Missing ${c.missingSlots.join(", ")}`}</span>
+                  <span className="text-xs text-muted-foreground">{c.code} · HRMS {c.hrmsImported ? "imported" : "not imported"}{c.missingSlots.length > 0 && ` · Missing ${c.missingSlots.join(", ")}`}</span>
                 </button>
               </li>
             ))}
