@@ -21,12 +21,13 @@ const OK = "border-transparent bg-accent text-accent-foreground"
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
-/** Working-month register status: label and badge colours (gray, amber, theme blue, green). */
+/** Register status: label and badge colours (gray, amber, theme blue, green; out of date is amber). */
 export const STATUS = {
   not_started: ["Not started", "border-transparent bg-muted text-muted-foreground"],
   uploading: ["Uploading", WARN],
   ready: ["Ready to generate", OK],
   generated: ["Generated", "border-transparent bg-green-500/10 text-green-700 dark:text-green-400"],
+  stale: ["Out of date", WARN],
 } as const
 
 /** All companies overview for All companies users; otherwise the selected company's dashboard. */

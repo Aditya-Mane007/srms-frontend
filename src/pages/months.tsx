@@ -39,7 +39,7 @@ export function MonthsPage() {
 
   return (
     <Page crumbs={[{ label: "Months" }]} description={`Every company's files and registers for ${label}`} actions={<div className="flex gap-2"><MonthPicker /></div>}>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Filter by status">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" role="group" aria-label="Filter by status">
         {(Object.keys(STATUS) as Status[]).map((s) => (
           <button
             key={s}

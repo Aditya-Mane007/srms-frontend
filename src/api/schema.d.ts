@@ -2137,8 +2137,11 @@ export interface paths {
                                 generatedAt: string | null;
                                 /** @description the month's HRMS file was saved */
                                 hrmsImported: boolean;
-                                /** @enum {string} */
-                                registerStatus: "not_started" | "uploading" | "ready" | "generated";
+                                /**
+                                 * @description stale: a file or HRMS import came in after the last generation
+                                 * @enum {string}
+                                 */
+                                registerStatus: "not_started" | "uploading" | "ready" | "generated" | "stale";
                             }[];
                             /** @description at most 10; one line per company */
                             attention: {
@@ -2146,7 +2149,7 @@ export interface paths {
                                 companyId: string;
                                 companyCode: string;
                                 /** @enum {string} */
-                                kind: "setup" | "uploads_missing" | "not_generated";
+                                kind: "setup" | "uploads_missing" | "not_generated" | "stale";
                                 text: string;
                             }[];
                             /** @description last 10 in the tenant; [] without audit:read_all */

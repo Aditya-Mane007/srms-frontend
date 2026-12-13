@@ -5660,8 +5660,10 @@
                               "not_started",
                               "uploading",
                               "ready",
-                              "generated"
-                            ]
+                              "generated",
+                              "stale"
+                            ],
+                            "description": "stale: a file or HRMS import came in after the last generation"
                           }
                         },
                         "required": [
@@ -5695,7 +5697,8 @@
                             "enum": [
                               "setup",
                               "uploads_missing",
-                              "not_generated"
+                              "not_generated",
+                              "stale"
                             ]
                           },
                           "text": {
