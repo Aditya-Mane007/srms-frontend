@@ -13,8 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 type Status = keyof typeof STATUS
 const STEPS = [["paysheet", "Paysheet"], ["attendance", "Attendance"], ["leave", "Leave"]] as const
 
-function Done({ on, label }: { on?: boolean; label: string }) {
-  if (on === undefined) return <span className="text-muted-foreground" title="Not known yet">—</span>
+function Done({ on, label }: { on: boolean; label: string }) {
   return on ? <CheckIcon className="size-4 text-green-700 dark:text-green-400" aria-label={`${label} done`} /> : <MinusIcon className="size-4 text-muted-foreground" aria-label={`${label} missing`} />
 }
 
@@ -30,14 +29,8 @@ export function MonthsPage() {
   const { data: o } = useQuery({
     queryKey: ["overview", "month", month],
     staleTime: 0,
-    // shortcut: ?month= and hrmsImported are typed by hand until the backend adds them to openapi.json
-    queryFn: () => must(api.GET("/overview", { params: { query: { month } } } as never)) as Promise<{
-      month: string
-      companies: { id: string; name: string; code: string; registerStatus: Status; missingSlots: string[]; generatedAt: string | null; hrmsImported?: boolean }[]
-    }>,
+    queryFn: () => must(api.GET("/overview", { params: { query: { month } } })),
   })
-  // until the backend takes ?month=, it answers for the working month only: say so instead of showing wrong ticks
-  const other = o && o.month !== month
   const all = o?.companies ?? []
   const count = (s: Status) => all.filter((c) => c.registerStatus === s).length
   const rows = all.filter((c) => (!status || c.registerStatus === status) && `${c.name} ${c.code}`.toLowerCase().includes(q.toLowerCase()))
@@ -56,14 +49,12 @@ export function MonthsPage() {
             className={`rounded-xl border bg-card p-4 text-left transition-colors hover:bg-accent/50 ${status === s ? "border-primary ring-1 ring-primary" : ""}`}
           >
             <p className="text-sm text-muted-foreground">{STATUS[s][0]}</p>
-            <p className="text-2xl font-semibold">{o && !other ? count(s) : "—"}</p>
+            <p className="text-2xl font-semibold">{o ? count(s) : "—"}</p>
           </button>
         ))}
       </div>
       <Input type="search" aria-label="Search companies" placeholder="Search companies…" className="w-full sm:w-64" value={q} onChange={(e) => set("q", e.target.value || null)} />
-      {other ? (
-        <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">Status for {label} isn't available yet. Pick the working month, or open a company's Registers tab.</p>
-      ) : (
+      {(
         <>
           <ul className="flex flex-col gap-2 md:hidden" aria-label="Companies">
             {!o ? <Skeleton className="h-16" /> : rows.map((c) => (

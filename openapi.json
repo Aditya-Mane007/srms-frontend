@@ -5542,10 +5542,23 @@
     },
     "/overview": {
       "get": {
-        "summary": "All-companies dashboard (needs companies:all, else 403): totals, per-company status, attention lines, tenant activity",
+        "summary": "All-companies dashboard (needs companies:all, else 403): totals, per-company status for one month, attention lines, tenant activity",
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "YYYY-MM; default the working month"
+            },
+            "required": false,
+            "description": "YYYY-MM; default the working month",
+            "name": "month",
+            "in": "query"
           }
         ],
         "responses": {
@@ -5558,7 +5571,7 @@
                   "properties": {
                     "month": {
                       "type": "string",
-                      "description": "YYYY-MM, last month in IST"
+                      "description": "YYYY-MM: the month asked for, else last month in IST"
                     },
                     "totals": {
                       "type": "object",
@@ -5637,6 +5650,10 @@
                             ],
                             "format": "date-time"
                           },
+                          "hrmsImported": {
+                            "type": "boolean",
+                            "description": "the month's HRMS file was saved"
+                          },
                           "registerStatus": {
                             "type": "string",
                             "enum": [
@@ -5656,6 +5673,7 @@
                           "uploads",
                           "missingSlots",
                           "generatedAt",
+                          "hrmsImported",
                           "registerStatus"
                         ]
                       }

@@ -2092,10 +2092,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All-companies dashboard (needs companies:all, else 403): totals, per-company status, attention lines, tenant activity */
+        /** All-companies dashboard (needs companies:all, else 403): totals, per-company status for one month, attention lines, tenant activity */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description YYYY-MM; default the working month */
+                    month?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2109,7 +2112,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @description YYYY-MM, last month in IST */
+                            /** @description YYYY-MM: the month asked for, else last month in IST */
                             month: string;
                             totals: {
                                 companies: number;
@@ -2132,6 +2135,8 @@ export interface paths {
                                 missingSlots: ("paysheet" | "attendance" | "leave")[];
                                 /** Format: date-time */
                                 generatedAt: string | null;
+                                /** @description the month's HRMS file was saved */
+                                hrmsImported: boolean;
                                 /** @enum {string} */
                                 registerStatus: "not_started" | "uploading" | "ready" | "generated";
                             }[];
