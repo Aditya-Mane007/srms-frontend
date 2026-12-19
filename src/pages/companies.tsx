@@ -17,7 +17,6 @@ import { PlaceFields, SiteDetailFields, TextField } from "@/components/fields"
 import { InfoPanel, ProfileHeader, profileGrid } from "@/components/profile"
 import { optStr, Page, str } from "@/components/layout"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { SignatureCard } from "@/components/signature"
 import { Masters } from "@/pages/masters"
 import { Button } from "@/components/ui/button"
 import { ProfileSkeleton } from "@/components/skeletons"
@@ -214,16 +213,13 @@ export function CompanyPage() {
       <CompanyDialogs c={company} dialog={dialog} setDialog={setDialog} />
 
       <div className={profileGrid}>
-        <div className="flex flex-col gap-6 lg:min-h-0 lg:overflow-auto">
-          <InfoPanel
-            items={[
-              ["Address", company.address],
-              ["Sub-contractor", company.subContractorName],
-              ["Sub-contractor address", company.subContractorAddress],
-            ]}
-          />
-          <SignatureCard companyId={company.id} />
-        </div>
+        <InfoPanel
+          items={[
+            ["Address", company.address],
+            ["Sub-contractor", company.subContractorName],
+            ["Sub-contractor address", company.subContractorAddress],
+          ]}
+        />
 
         <Tabs
           value={tab}

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react"
 import { useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
+import { SignatureCard } from "@/components/signature"
 import { MoreHorizontalIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { api, must, type Schemas } from "@/api/client"
@@ -226,6 +227,7 @@ export function Masters({ companyId }: { companyId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <SignatureCard companyId={companyId} />
       <Section
         id="cats-h"
       >

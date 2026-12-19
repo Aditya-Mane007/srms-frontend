@@ -305,7 +305,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
         {issues("generate") && <IssuesButton i={issues("generate")!} />}
       </div>
       {sig === null && (
-        <p className="text-sm text-muted-foreground">No signature uploaded for this company: registers print without one. Add it in the company's Authorised signatory card.</p>
+        <p className="text-sm text-muted-foreground">No signature uploaded for this company: registers print without one. Add it in the Masters tab.</p>
       )}
       {month$?.stale && (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
