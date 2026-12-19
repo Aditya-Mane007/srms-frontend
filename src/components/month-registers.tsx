@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { format, parse, subMonths } from "date-fns"
 import { ActivityIcon, UploadIcon, UsersIcon, CheckCircle2Icon, CircleDashedIcon, DownloadIcon, FileWarningIcon, LoaderIcon, XCircleIcon } from "lucide-react"
@@ -305,7 +305,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
         {issues("generate") && <IssuesButton i={issues("generate")!} />}
       </div>
       {sig === null && (
-        <p className="text-sm text-muted-foreground">No signature uploaded for this company: registers print without one. Add it in the Masters tab.</p>
+        <p className="text-sm text-muted-foreground">No signature uploaded for this company: registers print without one. <Link to={`/companies/${companyId}?tab=masters`} className="font-medium text-primary underline-offset-2 hover:underline dark:text-accent-foreground">Add it in the Masters tab</Link>.</p>
       )}
       {month$?.stale && (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
