@@ -11,6 +11,7 @@ import { ErrorText } from "@/components/layout"
 import { Ago } from "@/components/ago"
 import { FileUpload, UploadProgress } from "@/components/file-upload"
 import { EmployeeSeedDialog } from "@/components/employee-seed"
+import { useSignature } from "@/components/signature"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { SkeletonRows } from "@/components/skeletons"
@@ -227,6 +228,7 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
     queryFn: () => must(api.GET("/companies/{id}/months/{month}/uploads", { params: { path: { id: companyId, month } } })),
   })
   const uploads = month$?.data
+  const { data: sig } = useSignature(companyId)
   const [busy, setBusy] = useState<Slot | "generate" | null>(null)
   const [sent, setSent] = useState({ name: "", sent: 0, total: 0 })
   const [problems, setProblems] = useState<Partial<Record<Slot, string>>>({})
@@ -302,6 +304,9 @@ export function MonthRegisters({ companyId, companyCode }: { companyId: string; 
         )}
         {issues("generate") && <IssuesButton i={issues("generate")!} />}
       </div>
+      {sig === null && (
+        <p className="text-sm text-muted-foreground">No signature uploaded for this company: registers print without one. Add it in the company's Authorised signatory card.</p>
+      )}
       {month$?.stale && (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           <FileWarningIcon className="size-4 shrink-0" aria-hidden /> Out of date: files or the HRMS import changed after the last generation. Generate again.
